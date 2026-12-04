@@ -41,6 +41,16 @@ label{display:block;font-weight:700;font-size:13px;margin:0 0 10px}
 .swatches button{width:38px;height:38px;padding:0;border-radius:50%}
 .swatches button[aria-pressed=true]{outline:3px solid var(--pink);outline-offset:2px}
 .code{font:400 1.6rem 'Mochiy Pop One',monospace;letter-spacing:.15em;user-select:all}
+h2{margin-top:4px}
+.choices{display:grid;gap:12px;margin:12px 0 14px}
+.choice{border-radius:16px;padding:18px;font-size:18px;text-align:left}
+.choice small{display:block;font-size:13px;font-weight:500}
+button.link{border:0;background:none;padding:6px 0;text-decoration:underline;margin-bottom:4px}
+#formError{color:#a3134f;font-weight:700;margin:0}
+#formError:empty{display:none}
+input[type=range]{padding:0;border:0;accent-color:var(--pink)}
+.note{font-size:12px;margin:-4px 0 10px}
+button[aria-pressed=true]{background:var(--line)}
 #status{font-weight:700;font-size:14px;margin:6px 0 0;min-height:1.5em;color:var(--ink)}
 </style>
 </head>
@@ -51,20 +61,36 @@ label{display:block;font-weight:700;font-size:13px;margin:0 0 10px}
 <p id="status" role="status"></p>
 
 <section id="lobby" class="panel" style="max-width:520px;margin-top:12px">
-  <label>Your name <input id="name" maxlength="16" placeholder="e.g. Aiko"></label>
-  <label>Print style
-    <select id="layout">
-      <option value="strip">Photo strip: 3 shots each</option>
-      <option value="grid">Grid: 2 shots each</option>
-      <option value="polaroid">Polaroid: 1 shot each</option>
-    </select>
-  </label>
-  <h2 style="margin-top:18px">Both online now</h2>
-  <div class="row"><button class="main" id="create">Open a booth</button></div>
-  <div class="row"><input id="code" placeholder="Booth code" maxlength="8" autocapitalize="characters" aria-label="Booth code"><button id="join">Join friend</button></div>
-  <h2 style="margin-top:22px">Different times</h2>
-  <p>Take your shots, save a booth file, and send it to your friend. They open it here and finish the print.</p>
-  <div class="row"><button id="solo">Start a booth file</button><button id="openBtn">Open friend's file</button><input id="file" type="file" accept=".booth,.json,application/json" hidden></div>
+  <div id="stepStart">
+    <h2>What would you like to do?</h2>
+    <div class="choices">
+      <button class="main choice" id="goCreate">Create a booth<small>Start one and invite your friend</small></button>
+      <button class="choice" id="goJoin">Join a friend<small>Use the code they sent you</small></button>
+    </div>
+    <button class="link" id="goLater">Different times? Use a booth file</button>
+  </div>
+  <div id="stepForm" hidden>
+    <button class="link" id="back">&larr; Back</button>
+    <h2 id="formTitle"></h2>
+    <p id="formHelp"></p>
+    <label>Your name <input id="name" maxlength="16" placeholder="e.g. Aiko" autocomplete="nickname"></label>
+    <label id="layoutField">Print style
+      <select id="layout">
+        <option value="strip">Photo strip: 3 shots each</option>
+        <option value="grid">Grid: 2 shots each</option>
+        <option value="polaroid">Polaroid: 1 shot each</option>
+      </select>
+    </label>
+    <label id="codeField">Booth code <input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="6 characters"></label>
+    <p id="formError" role="alert"></p>
+    <div class="row">
+      <button class="main" id="create">Create booth</button>
+      <button class="main" id="join">Join booth</button>
+      <button class="main" id="solo">Start a booth file</button>
+      <button id="openBtn">Open friend's file</button>
+      <input id="file" type="file" accept=".booth,.json,application/json" hidden>
+    </div>
+  </div>
 </section>
 
 <div id="booth" class="cols" hidden>
@@ -90,14 +116,17 @@ label{display:block;font-weight:700;font-size:13px;margin:0 0 10px}
       <button id="undo">Redo my last shot</button>
       <label class="btn" style="margin:0">Use a photo instead<input id="upload" type="file" accept="image/*" hidden></label>
     </div>
-    <div class="row"><button id="saveFile" hidden>Save booth file for my friend</button><button id="reconnect" hidden>Reconnect</button></div>
+    <div class="row"><button id="saveFile" hidden>Save booth file for my friend</button><button id="reconnect" hidden>Reconnect</button><button id="leave" hidden>Back to start</button></div>
   </section>
   <section class="panel">
     <canvas id="strip" aria-label="Your shared print"></canvas>
     <div class="row swatches" id="frames" role="group" aria-label="Frame"></div>
     <label style="margin-top:12px">Photo look
-      <select id="look"><option value="natural">Natural</option><option value="soft">Purikura soft</option><option value="mono">Black and white</option><option value="retro">Retro warm</option></select>
+      <select id="look"><option value="natural">Natural</option><option value="soft">Purikura soft</option><option value="mono">Black and white</option><option value="retro">Retro warm</option><option value="skin">Soft skin</option><option value="glow">Glow</option><option value="cool">Cool tone</option></select>
     </label>
+    <label>Skin retouch: <span id="retouchValue">Off</span> <input id="retouch" type="range" min="0" max="100" step="5" value="0"></label>
+    <p class="note" id="retouchNote" role="status">Softens spots on detected faces. It runs on your device.</p>
+    <div class="row" style="margin:0 0 12px"><button id="compare" aria-pressed="false">Show original</button><button id="resetLook">Reset look</button></div>
     <label>Caption <input id="caption" maxlength="28" value="miles apart, same frame"></label>
     <div class="row"><button class="main" id="both" hidden>Save on both devices</button><button class="main" id="download" disabled>Download print</button><button id="share" hidden>Share</button><button id="fresh">New print</button></div>
   </section>
@@ -115,8 +144,9 @@ const FRAMES = {
   matcha:{bg:'#c9dfa5',ink:'#2f4521',deco:'#fffbe8'},
   night:{bg:'#17172b',ink:'#f6f3ff',deco:'#ffe27a'}
 };
+const LOOKS = ['natural','soft','mono','retro','skin','glow','cool'];
 const today = () => new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-const fresh = () => ({id:Math.random().toString(36).slice(2), layout:$('layout').value, frame:'milk', look:'natural', caption:$('caption').value, names:['',''], shots:{}, date:today()});
+const fresh = () => ({id:Math.random().toString(36).slice(2), layout:$('layout').value, frame:'milk', look:'natural', retouch:0, caption:$('caption').value, names:['',''], shots:{}, date:today()});
 let S, role = 0, mode = 'solo', peer, conn, call, stream, pending = null, busy = false, room = '';
 const images = {};
 
@@ -140,7 +170,8 @@ function clean(x){
   if (!x || !LAYOUTS[x.layout]) return null;
   const s = {id:String(x.id), layout:x.layout, frame:Object.hasOwn(FRAMES,x.frame)?x.frame:'milk',
     date:typeof x.date==='string'?x.date.slice(0,20):undefined,
-    look:['natural','soft','mono','retro'].includes(x.look)?x.look:'natural',
+    look:LOOKS.includes(x.look)?x.look:'natural',
+    retouch:Math.min(100,Math.max(0,Math.round(+x.retouch)||0)),
     caption:String(x.caption||'').slice(0,28), names:[0,1].map(i=>String(x.names?.[i]||'').slice(0,16)), shots:{}};
   for (let i=0;i<LAYOUTS[s.layout];i++) for (const r of [0,1]) if (okShot(x.shots?.[`${i}-${r}`])) s.shots[`${i}-${r}`] = x.shots[`${i}-${r}`];
   return s;
@@ -193,6 +224,107 @@ function undo(){
   send({type:'undo', id:S.id, slot:mine}); save(); render();
 }
 
+/* ---------- face-aware retouch (on this device; only the library is downloaded) ---------- */
+const FACE_LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/';
+const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const KEEP = [ // eyes, brows, lips stay sharp
+  [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],
+  [362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398],
+  [70,63,105,66,107,55,65,52,53,46], [300,293,334,296,336,285,295,282,283,276],
+  [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185]];
+let mesh, meshResult, queue = Promise.resolve(), compare = false;
+const faces = {}, retouched = {};
+function loadMesh(){
+  return mesh ||= new Promise((ok,fail) => {
+    const s = document.createElement('script'); s.src = FACE_LIB+'face_mesh.js'; s.crossOrigin = 'anonymous';
+    s.onload = ok; s.onerror = fail; document.head.append(s);
+  }).then(async () => {
+    const m = new FaceMesh({locateFile: f => FACE_LIB+f});
+    m.setOptions({maxNumFaces:4, staticImageMode:true, refineLandmarks:false, minDetectionConfidence:.5});
+    m.onResults(r => meshResult = r.multiFaceLandmarks || []);
+    await m.initialize(); return m;
+  }).catch(e => { mesh = null; throw e; });
+}
+const timeout = (p,ms) => Promise.race([p, new Promise((_,no) => setTimeout(no,ms,new Error('timeout')))]);
+function findFaces(data){
+  return faces[data] ||= (queue = queue.catch(()=>{}).then(async () => {
+    const m = await timeout(loadMesh(), 25000), im = load(data); await im.decode();
+    meshResult = []; await timeout(m.send({image:im}), 15000); return meshResult;
+  })).catch(e => { delete faces[data]; throw e; });
+}
+function boxBlur(a,w,h,r){
+  const t = new Float32Array(a.length), o = new Float32Array(a.length);
+  for (let y=0;y<h;y++){ let sum=0; for (let x=-r;x<w;x++){ if (x+r<w) sum+=a[y*w+x+r]; if (x-r-1>=0) sum-=a[y*w+x-r-1]; if (x>=0) t[y*w+x]=sum/(2*r+1); } }
+  for (let x=0;x<w;x++){ let sum=0; for (let y=-r;y<h;y++){ if (y+r<h) sum+=t[(y+r)*w+x]; if (y-r-1>=0) sum-=t[(y-r-1)*w+x]; if (y>=0) o[y*w+x]=sum/(2*r+1); } }
+  return o;
+}
+// Pull small differences from the surrounding skin towards its average; strong edges are left alone.
+function smooth(im, list, amount){
+  const W=im.width, H=im.height, c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0);
+  const out=x.getImageData(0,0,W,H), p=out.data;
+  for (const lm of list) {
+    const pts = OVAL.map(i=>[lm[i].x*W, lm[i].y*H]);
+    const fw = Math.max(...pts.map(q=>q[0])) - Math.min(...pts.map(q=>q[0]));
+    const rad = Math.max(3, Math.round(fw*.045));
+    const x0=Math.max(0,Math.floor(Math.min(...pts.map(q=>q[0])))-rad), y0=Math.max(0,Math.floor(Math.min(...pts.map(q=>q[1])))-rad);
+    const x1=Math.min(W,Math.ceil(Math.max(...pts.map(q=>q[0])))+rad), y1=Math.min(H,Math.ceil(Math.max(...pts.map(q=>q[1])))+rad);
+    const w=x1-x0, h=y1-y0; if (w<20||h<20) continue;
+    const mc=document.createElement('canvas'); mc.width=w; mc.height=h;
+    const m=mc.getContext('2d',{willReadFrequently:true});
+    const path = ids => { m.beginPath(); ids.forEach((i,n)=>m[n?'lineTo':'moveTo'](lm[i].x*W-x0, lm[i].y*H-y0)); m.closePath(); };
+    m.fillStyle='#fff'; path(OVAL); m.fill();
+    m.fillStyle=m.strokeStyle='#000'; m.lineJoin='round';
+    KEEP.forEach((k,n) => { m.lineWidth=fw*(n===2||n===3 ? .11 : .035); path(k); m.fill(); m.stroke(); });
+    const md=m.getImageData(0,0,w,h).data, mask=new Float32Array(w*h);
+    for (let i=0;i<w*h;i++) mask[i]=md[i*4]/255;
+    const soft=boxBlur(mask,w,h,Math.max(1,rad>>1));
+    const br=rad*2;
+    const average = use => {
+      const n=boxBlur(boxBlur(use,w,h,br),w,h,br);
+      const sum=[0,1,2].map(ch=>{ const v=new Float32Array(w*h); for(let y=0;y<h;y++)for(let q=0;q<w;q++) v[y*w+q]=p[((y+y0)*W+q+x0)*4+ch]*use[y*w+q]; return boxBlur(boxBlur(v,w,h,br),w,h,br); });
+      return (i,ch) => n[i]>.005 ? sum[ch][i]/n[i] : null;
+    };
+    // second pass leaves spots and features out of the "clean skin" average
+    const rough=average(mask), clear=mask.map((v,i)=>{ if(!v) return 0; const j=((Math.floor(i/w)+y0)*W+i%w+x0)*4; return [0,1,2].some(ch=>Math.abs(p[j+ch]-rough(i,ch))>28)?0:v; });
+    const base=average(clear);
+    for (let y=0;y<h;y++) for (let q=0;q<w;q++) {
+      const i=y*w+q, a=Math.min(mask[i],soft[i]); if (!a || base(i,0)===null) continue;
+      const j=((y+y0)*W+q+x0)*4, d=[0,1,2].map(ch=>p[j+ch]-base(i,ch));
+      // red spots get extra correction; other strong contrast (hair, glasses, nostrils) is preserved
+      const red=Math.min(1,Math.max(0,(d[0]-d[1]-8)/20));
+      const edge=Math.max(...d.map(Math.abs)), keep=Math.min(1,Math.max(0,(95+red*65-edge)/45));
+      const mix=a*keep*Math.min(1,amount*(.85+red*.65));
+      for (let ch=0;ch<3;ch++) p[j+ch]-=d[ch]*mix;
+    }
+  }
+  x.putImageData(out,0,0); return c;
+}
+const note = t => $('retouchNote').textContent = t;
+// returns the retouched picture if ready, otherwise starts making it
+function prepare(data, level){
+  const key = level+'|'+data;
+  return retouched[key] ||= (()=>{
+    const job = {canvas:null};
+    note('Retouching…');
+    job.done = findFaces(data).then(list => {
+      job.canvas = list.length ? smooth(load(data), list, level/100) : load(data);
+      note(list.length ? 'Retouch applied on your device.' : 'No face found in a shot, so that photo is unchanged.');
+    }).catch(() => {
+      job.canvas = load(data); job.failed = true;
+      note('Retouch could not load. Check your internet, then move the slider to try again.');
+    }).then(draw);
+    return job;
+  })();
+}
+function forgetFailed(){ for (const k in retouched) if (retouched[k].failed) delete retouched[k]; }
+async function printReady(){
+  compare = false; $('compare').setAttribute('aria-pressed','false'); $('compare').textContent='Show original';
+  await Promise.all(Object.values(S.shots).map(d=>load(d).decode()));
+  if (S.retouch) await Promise.all(Object.values(S.shots).map(d=>prepare(d,S.retouch).done));
+  await document.fonts.ready; draw();
+}
+
 /* ---------- print ---------- */
 function applyLook(ctx,x,y,w,h,look){
   if (look === 'natural') return;
@@ -201,7 +333,10 @@ function applyLook(ctx,x,y,w,h,look){
     let r=p[i],g=p[i+1],b=p[i+2];
     if (look==='mono'){ const l=(r*.3+g*.59+b*.11-128)*1.12+132; r=g=b=l; }
     else if (look==='soft'){ r=r*.82+52; g=g*.82+46; b=b*.82+50; }
-    else { r=r*.95+28; g=g*.9+18; b=b*.75+22; }
+    else if (look==='retro'){ r=r*.95+28; g=g*.9+18; b=b*.75+22; }
+    else if (look==='skin'){ r=r*.95+15; g=g*.95+12; b=b*.95+11; }
+    else if (look==='glow'){ r+=(255-r)*r*.0011+6; g+=(255-g)*g*.001+4; b+=(255-b)*b*.0009+4; }
+    else { r=r*.9+3; g=g*.97+5; b=b*1.02+14; }
     p[i]=r; p[i+1]=g; p[i+2]=b;
   }
   ctx.putImageData(d,x,y);
@@ -218,22 +353,23 @@ function star(x,cx,cy,r){
 function draw(){
   if (!S) return;
   const rows = LAYOUTS[S.layout], f = FRAMES[S.frame], c = $('strip'), x = c.getContext('2d', {willReadFrequently:true});
-  const pad = 48, gap = 16;
+  const pad = 48, rowGap = 0, colGap = 16;
   // strip and polaroid put friends side by side; grid gives each shot more room
   const cw = S.layout==='grid' ? 600 : S.layout==='polaroid' ? 520 : 440;
   const ch = S.layout==='polaroid' ? 680 : cw*.75;
-  const gx = S.layout==='polaroid' ? 0 : gap;
+  const gx = S.layout==='polaroid' ? 0 : colGap;
   c.width = pad*2 + cw*2 + gx;
-  c.height = pad + rows*ch + (rows-1)*gap + 220;
+  c.height = pad + rows*ch + (rows-1)*rowGap + 220;
   x.fillStyle = f.bg; x.fillRect(0,0,c.width,c.height);
   for (let i=0;i<rows;i++) for (const r of [0,1]) {
-    const k=`${i}-${r}`, px=pad+r*(cw+gx), py=pad+i*(ch+gap), data=S.shots[k];
+    const k=`${i}-${r}`, px=pad+r*(cw+gx), py=pad+i*(ch+rowGap), data=S.shots[k];
     x.fillStyle = '#8a8fb0'; x.fillRect(px,py,cw,ch);
     const im = data && load(data);
     if (im && im.complete && im.naturalWidth) {
+      const src = !compare && S.retouch && prepare(data,S.retouch).canvas || im;
       const s = Math.max(cw/im.width, ch/im.height), sw=cw/s, sh=ch/s;
-      x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,px,py,cw,ch);
-      applyLook(x,px,py,cw,ch,S.look);
+      x.drawImage(src,(im.width-sw)/2,(im.height-sh)/2,sw,sh,px,py,cw,ch);
+      if (!compare) applyLook(x,px,py,cw,ch,S.look);
     } else {
       x.fillStyle='#fff'; x.textAlign='center'; x.font="30px 'Zen Maru Gothic', sans-serif";
       x.fillText(`${nameOf(r)} · shot ${i+1}`, px+cw/2, py+ch/2);
@@ -275,6 +411,10 @@ function render(){
   $('both').hidden = !(done && mode==='live' && conn?.open);
   $('caption').value = document.activeElement === $('caption') ? $('caption').value : S.caption;
   $('look').value = S.look;
+  $('retouch').value = S.retouch;
+  $('retouchValue').textContent = !S.retouch ? 'Off' : S.retouch<=35 ? `Low (${S.retouch})` : S.retouch<=70 ? `Medium (${S.retouch})` : `High (${S.retouch})`;
+  if (!S.retouch) note('Softens spots on detected faces. It runs on your device.');
+  $('leave').hidden = !(mode==='solo' || !conn?.open);
   [...$('frames').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.f===S.frame));
   draw();
 }
@@ -346,13 +486,12 @@ function wire(c){
   });
 }
 async function savePrint(){
-  await Promise.all(Object.values(S.shots).map(d=>load(d).decode()));
-  await document.fonts.ready; draw();
+  await printReady();
   download(await printBlob(), 'faraway photobooth.png');
 }
 // both sides take the sender's frame, look, caption, names and date, so the two files match
 function applyPrint(p){
-  const n = clean({...S, frame:p?.frame, look:p?.look, caption:p?.caption, names:p?.names, date:p?.date});
+  const n = clean({...S, frame:p?.frame, look:p?.look, retouch:p?.retouch, caption:p?.caption, names:p?.names, date:p?.date});
   if (n) { S=n; $('caption').blur(); render(); }
 }
 function receive(m){
@@ -374,7 +513,7 @@ function receive(m){
   else if (m.type==='shot' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role)) && okShot(m.data)) { S.shots[m.slot]=m.data; S.names[1-role]=String(m.name).slice(0,16); }
   else if (m.type==='undo' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role))) delete S.shots[m.slot];
   else if (m.type==='set') {
-    const n = ['frame','look','caption'].includes(m.key) && clean({...S,[m.key]:m.val});
+    const n = ['frame','look','retouch','caption'].includes(m.key) && clean({...S,[m.key]:m.val});
     if (n) S[m.key]=n[m.key];
   }
   render();
@@ -406,10 +545,38 @@ for (const [k,f] of Object.entries(FRAMES)) {
   const b=document.createElement('button'); b.dataset.f=k; b.style.background=f.bg; b.title=k; b.setAttribute('aria-label',k+' frame');
   b.onclick=()=>setting('frame',k); $('frames').append(b);
 }
-$('create').onclick = host;
-$('join').onclick = () => join($('code').value);
-$('solo').onclick = () => { mode='solo'; role=0; S=fresh(); enter(); say(''); };
-$('openBtn').onclick = () => $('file').click();
+const FLOWS = {
+  create:{title:'Create a booth', help:'Pick your name and print style. You will get an invite code next.', show:['layoutField','create']},
+  join:{title:'Join a friend', help:'Enter your name and the code your friend sent.', show:['codeField','join']},
+  later:{title:'Different times?', help:'Take your shots, save a booth file and send it. Your friend opens it here and finishes the print.', show:['layoutField','solo','openBtn']}
+};
+let flow;
+function step(name){
+  flow = name; $('stepStart').hidden = !!name; $('stepForm').hidden = !name; $('formError').textContent='';
+  if (!name) return;
+  $('formTitle').textContent = FLOWS[name].title; $('formHelp').textContent = FLOWS[name].help;
+  for (const id of ['layoutField','codeField','create','join','solo','openBtn']) $(id).hidden = !FLOWS[name].show.includes(id);
+}
+function valid(needCode){
+  const bad = !$('name').value.trim() ? ['name','Enter your name first.']
+    : needCode && !/^[A-Z2-9]{6}$/i.test($('code').value.trim()) ? ['code','Enter the 6-character booth code.'] : null;
+  $('formError').textContent = bad ? bad[1] : '';
+  if (bad) $(bad[0]).focus();
+  return !bad;
+}
+$('goCreate').onclick = () => { step('create'); $('name').focus(); };
+$('goJoin').onclick = () => { step('join'); $('name').focus(); };
+$('goLater').onclick = () => { step('later'); $('name').focus(); };
+$('back').onclick = () => { step(null); say(''); };
+$('create').onclick = () => { if (valid()) host(); };
+$('join').onclick = () => { if (valid(true)) join($('code').value); };
+$('solo').onclick = () => { if (valid()) { mode='solo'; role=0; S=fresh(); enter(); say(''); } };
+$('openBtn').onclick = () => { if (valid()) $('file').click(); };
+for (const id of ['name','code']) $(id).onkeydown = e => { if (e.key==='Enter') $(flow==='later'?'solo':flow).click(); };
+$('leave').onclick = () => {
+  if (mode==='live' && Object.keys(S.shots).length && $('leave').textContent==='Back to start') { $('leave').textContent='Tap again to leave'; setTimeout(()=>$('leave').textContent='Back to start',3000); return; }
+  location.href = location.pathname;
+};
 $('file').onchange = e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value=''; };
 $('snap').onclick = snap;
 $('keep').onclick = keep;
@@ -421,16 +588,27 @@ $('upload').onchange = async e => {
   try { const im=await createImageBitmap(file); review(slot, toShot(im, im.width, im.height, false)); }
   catch { say('That photo could not be read. Try a JPG or PNG.'); }
 };
-$('look').onchange = e => setting('look', e.target.value);
+$('look').onchange = e => {
+  setting('look', e.target.value);
+  if (e.target.value==='skin' && !S.retouch) setting('retouch', 30); // Soft skin starts at Low
+};
+$('retouch').oninput = e => { $('retouchValue').textContent = +e.target.value || 'Off'; };
+$('retouch').onchange = e => { forgetFailed(); setting('retouch', +e.target.value); };
+$('compare').onclick = () => {
+  compare = !compare; $('compare').setAttribute('aria-pressed', compare);
+  $('compare').textContent = compare ? 'Show edited' : 'Show original'; draw();
+};
+$('resetLook').onclick = () => { compare=false; $('compare').setAttribute('aria-pressed','false'); $('compare').textContent='Show original'; setting('look','natural'); setting('retouch',0); };
 $('caption').oninput = e => setting('caption', e.target.value);
 $('saveFile').onclick = () => download(new Blob([JSON.stringify(S)],{type:'application/json'}), `booth from ${myName().replace(/[^\p{L}\p{N} ]/gu,'')}.booth`);
 $('download').onclick = savePrint;
 $('both').onclick = () => {
-  const {frame,look,caption,names,date} = S;
-  send({type:'save', id:S.id, print:{frame,look,caption,names,date}});
+  const {frame,look,retouch,caption,names,date} = S;
+  send({type:'save', id:S.id, print:{frame,look,retouch,caption,names,date}});
   savePrint().then(()=>say('Saved here and sent the save request to your friend.'));
 };
 $('share').onclick = async () => {
+  await printReady();
   const file = new File([await printBlob()], 'faraway photobooth.png', {type:'image/png'});
   navigator.share({files:[file]}).catch(()=>{});
 };
@@ -438,7 +616,7 @@ $('fresh').onclick = () => {
   if (mode==='live' && role===1) return say('Ask your friend who opened the booth to start the new print.');
   if (Object.keys(S.shots).length && $('fresh').textContent==='New print') { $('fresh').textContent='Tap again to clear'; setTimeout(()=>$('fresh').textContent='New print',3000); return; }
   $('fresh').textContent='New print';
-  const keepStyle={frame:S.frame, look:S.look, names:S.names};
+  const keepStyle={frame:S.frame, look:S.look, retouch:S.retouch, names:S.names};
   S={...fresh(), ...keepStyle, layout:S.layout}; role = mode==='solo'?0:role; S.names[role]=myName(); pending=null;
   send({type:'sync',S}); save(); render();
 };
@@ -454,14 +632,14 @@ document.fonts?.ready.then(()=>draw());
 document.fonts?.addEventListener('loadingdone', ()=>draw());
 
 const invited = new URLSearchParams(location.search).get('room');
-if (invited) { $('code').value = invited.slice(0,8).toUpperCase(); say('You are invited. Add your name, then tap Join friend.'); }
+if (invited) { $('code').value = invited.slice(0,8).toUpperCase(); step('join'); say('You are invited. Add your name, then tap Join booth.'); }
 else {
   try {
     const d = JSON.parse(store('booth-draft')), n = d && clean(d.S);
     if (n && Object.keys(n.shots).length) {
       const b=document.createElement('button'); b.textContent='Resume my last print'; b.style.marginTop='14px';
       b.onclick=()=>{ mode='solo'; role=d.role===1?1:0; S=n; enter(); };
-      $('lobby').append(b);
+      $('stepStart').append(b);
     }
   } catch {}
 }
