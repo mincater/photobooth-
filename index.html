@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&family=Caveat:wght@600&display=swap">
 <style>
 /* layout: booth (camera) on the left, print (strip) on the right; one column on phones */
-:root{--bg:#dfeeff;--panel:#fff;--ink:#23265a;--soft:#646a99;--pink:#ff5c9a;--line:#c3d6f5}
+:root{--bg:#dfeeff;--panel:#fff;--ink:#23265a;--soft:#474c7c;--pink:#ff5c9a;--line:#c3d6f5}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg) radial-gradient(#fff 2px,transparent 2.5px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.5 'Zen Maru Gothic',system-ui,sans-serif}
@@ -16,8 +16,6 @@ h1,h2{font-family:'Mochiy Pop One','Zen Maru Gothic',sans-serif;font-weight:400;
 h1{font-size:clamp(1.5rem,5vw,2.3rem)} h2{font-size:1.05rem}
 p{margin:0 0 12px;color:var(--soft)}
 .panel{background:var(--panel);border:3px solid var(--ink);border-radius:18px;padding:18px;box-shadow:6px 6px 0 var(--ink);min-width:0}
-.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
 button,.btn{font:700 15px 'Zen Maru Gothic',system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;padding:10px 18px;cursor:pointer}
 button.main{background:var(--pink);color:#23060f}
 button:disabled{opacity:.45;cursor:default}
@@ -26,21 +24,84 @@ input,select{font:inherit;color:var(--ink);background:#fff;border:2px solid var(
 label{display:block;font-weight:700;font-size:13px;margin:0 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .row>input{flex:1 1 130px;width:auto}
-.stage{position:relative;aspect-ratio:4/3;background:#15173a;border-radius:12px;overflow:hidden}
-.stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#booth{display:flex;flex-direction:column;gap:10px}
+.left{display:contents}
+#topbar{order:0;display:flex;align-items:center;gap:8px}
+#leave{padding:6px 14px;flex:none}
+#steps{display:flex;flex:1;gap:4px;margin:0;padding:0;list-style:none;min-width:0}
+#steps button{width:100%;padding:5px 2px;font-size:12px;border-color:transparent;background:#fff9}
+#steps li{flex:1;min-width:0}
+#steps button[aria-current=step]{background:var(--ink);color:#fff;opacity:1}
+#turn{order:1;font:400 1.05rem 'Mochiy Pop One',sans-serif;text-align:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 10px}
+#turn.mine{background:var(--pink);color:#23060f}
+#invite{order:2}
+#cams{order:3;position:relative;display:flex;gap:4px;align-items:center}
+.cam{position:relative;flex:1 1 0;min-width:0;aspect-ratio:4/3;background:#15173a;border-radius:10px;overflow:hidden;transition:flex-grow .3s}
+.cam.active{flex-grow:1.8;outline:3px solid var(--pink);outline-offset:-3px}
+.cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:6px;bottom:6px;z-index:2;font-size:12px;font-weight:700;background:#fffd;border-radius:99px;padding:1px 9px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;color:#fff;font-size:13px}
+#friendBox{position:absolute;inset:0;z-index:1}
 .mirror{transform:scaleX(-1)}
-#count{position:absolute;inset:0;display:grid;place-items:center;font:400 7rem 'Mochiy Pop One',sans-serif;color:#fff;text-shadow:0 4px 18px #000a;pointer-events:none}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#count{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font:400 5rem 'Mochiy Pop One',sans-serif;color:#fff;text-shadow:0 4px 18px #000a;pointer-events:none}
+#flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
 #flash.go{animation:flash .5s ease-out}
 @keyframes flash{from{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){#flash.go{animation:none}}
-#friendBox{position:absolute;right:8px;bottom:8px;width:30%;aspect-ratio:4/3;border:2px solid #fff;border-radius:8px;overflow:hidden;background:#000}
-#camMsg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;color:#fff;gap:10px}
-#turn{font:400 1.1rem 'Mochiy Pop One',sans-serif;margin:14px 0 0;color:var(--ink)}
-#strip{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;filter:drop-shadow(0 6px 10px #23265a44)}
-.swatches button{width:38px;height:38px;padding:0;border-radius:50%}
-.swatches button[aria-pressed=true]{outline:3px solid var(--pink);outline-offset:2px}
-.code{font:400 1.6rem 'Mochiy Pop One',monospace;letter-spacing:.15em;user-select:all}
+#camMsg{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;padding:8px;color:#fff;gap:6px;background:#15173a;font-size:13px}
+#pose{order:4;margin:0;text-align:center;font:600 1.35rem Caveat,cursive;color:var(--ink);line-height:1.2}
+#printArea{order:5;min-width:0;text-align:center}
+#printWrap{position:relative;display:inline-block;max-width:100%;line-height:0;filter:drop-shadow(0 5px 9px #23265a44)}
+#strip{display:block;max-width:100%;max-height:27vh;width:auto;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#booth:not([data-step=shoot]) #strip{max-height:56vh}
+#booth[data-step=invite] #strip{max-height:30vh}
+#slots{position:absolute;inset:0;pointer-events:none}
+#slots i{position:absolute;border:1px dashed #fff}
+#slots i.next{border:3px solid var(--pink);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:inset 0 0 0 4px #ff5c9a88}}
+#printWrap.eject{animation:eject 1.2s ease-out}
+@keyframes eject{from{clip-path:inset(0 0 100% 0);translate:0 -30px}to{clip-path:inset(-20px)}}
+#controls{order:6}
+#shutter{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+#shutter .side{justify-self:center;width:62px;padding:10px 0;text-align:center;margin:0;font-size:13px}
+#snap{width:74px;height:74px;padding:0;border-radius:50%;border:5px solid var(--ink);box-shadow:inset 0 0 0 4px #fff}
+#decide{display:flex;gap:10px}
+#why{margin:6px 0 0;text-align:center;font-size:14px;min-height:1.4em}
+.row.center{justify-content:center;margin-top:8px}
+#decorate{order:7}
+#savePanel{order:8}
+#ask{order:1;border-color:var(--pink)}
+.wide{width:100%;font-size:17px;padding:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px;margin-bottom:12px}
+.chips button{flex:none;padding:7px 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chips.pics button{padding:4px;border-radius:12px;font-size:12px;line-height:1.3}
+.chips.pics canvas{display:block;width:72px;height:54px;border-radius:8px;margin-bottom:3px}
+.chips.swatches button{background:none!important;color:var(--ink);border:0;padding:2px;font-size:12px;outline:0}
+.swatches span{display:block;width:42px;height:42px;border:2px solid var(--ink);border-radius:50%;margin:0 auto 2px}
+.swatches button[aria-pressed=true] span{outline:3px solid var(--pink);outline-offset:2px}
+.swatches button[aria-pressed=true]{text-decoration:underline}
+.field{font-weight:700;font-size:14px}
+#layouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+#layouts button{border-radius:12px;padding:8px 4px;font-size:12px}
+#layouts button[aria-pressed=true]{background:#ffe0ec;border-color:var(--pink)}
+.mini{display:grid;grid-template-columns:1fr 1fr;width:38px;margin:0 auto 5px;border:3px solid var(--ink);border-bottom-width:9px}
+.mini b{height:13px;background:var(--pink)}
+.mini b:nth-child(even){background:#8ab8ff}
+#qr{display:block;width:150px;margin:10px auto;image-rendering:pixelated;border-radius:8px}
+a.btn{text-decoration:none;display:inline-block}
+a.btn.wa{background:#9ff0b4}
+dialog{border:3px solid var(--ink);border-radius:18px;color:var(--ink);max-width:320px}
+dialog::backdrop{background:#23265a99}
+body.inbooth h1,body.inbooth #intro{display:none}
+body.inbooth main{padding-top:10px}
+@media(min-width:761px){
+  #booth{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+  #topbar{grid-column:1/-1}
+  .left{display:flex;flex-direction:column;gap:12px;min-width:0}
+  #printArea{grid-column:2;grid-row:2}
+  #strip,#booth:not([data-step=shoot]) #strip{max-height:76vh}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 h2{margin-top:4px}
 .choices{display:grid;gap:12px;margin:12px 0 14px}
 .choice{border-radius:16px;padding:18px;font-size:18px;text-align:left}
@@ -49,15 +110,16 @@ button.link{border:0;background:none;padding:6px 0;text-decoration:underline;mar
 #formError{color:#a3134f;font-weight:700;margin:0}
 #formError:empty{display:none}
 input[type=range]{padding:0;border:0;accent-color:var(--pink)}
-.note{font-size:12px;margin:-4px 0 10px}
+.note{font-size:14px;margin:0 0 10px}
 button[aria-pressed=true]{background:var(--line)}
-#status{font-weight:700;font-size:14px;margin:6px 0 0;min-height:1.5em;color:var(--ink)}
+#status{font-weight:700;font-size:14px;margin:6px 0;color:var(--ink)}
+#status:empty{display:none}
 </style>
 </head>
 <body>
 <main>
 <h1>Faraway Photobooth</h1>
-<p>Two friends, two cities, one print. Take turns in front of the camera.</p>
+<p id="intro">Two friends, two cities, one print. Take turns in front of the camera.</p>
 <p id="status" role="status"></p>
 
 <section id="lobby" class="panel" style="max-width:520px;margin-top:12px">
@@ -74,13 +136,13 @@ button[aria-pressed=true]{background:var(--line)}
     <h2 id="formTitle"></h2>
     <p id="formHelp"></p>
     <label>Your name <input id="name" maxlength="16" placeholder="e.g. Aiko" autocomplete="nickname"></label>
-    <label id="layoutField">Print style
-      <select id="layout">
+    <div id="layoutField"><div class="field">Print style</div><div id="layouts" role="group" aria-label="Print style"></div>
+      <select id="layout" hidden>
         <option value="strip">Photo strip: 3 shots each</option>
         <option value="grid">Grid: 2 shots each</option>
         <option value="polaroid">Polaroid: 1 shot each</option>
       </select>
-    </label>
+    </div>
     <label id="codeField">Booth code <input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="6 characters"></label>
     <p id="formError" role="alert"></p>
     <div class="row">
@@ -93,47 +155,82 @@ button[aria-pressed=true]{background:var(--line)}
   </div>
 </section>
 
-<div id="booth" class="cols" hidden>
-  <section class="panel">
-    <div id="invite" hidden>
+<div id="booth" hidden>
+  <div id="topbar">
+    <button id="leave" aria-label="Back to start">&larr;</button>
+    <ol id="steps">
+      <li><button data-s="invite" disabled>Invite</button></li><li><button data-s="shoot" disabled>Shoot</button></li>
+      <li><button data-s="decorate" disabled>Decorate</button></li><li><button data-s="save" disabled>Save</button></li>
+    </ol>
+  </div>
+  <div class="left">
+    <div id="turn" aria-live="polite"></div>
+    <section id="ask" class="panel" hidden>
+      <p id="askText" style="color:var(--ink)"></p>
+      <div class="row"><button class="main" id="accept">Save to my device</button><button id="decline">Not now</button></div>
+    </section>
+    <section id="invite" class="panel" hidden>
       <h2>Invite your friend</h2>
       <div class="code" id="roomCode"></div>
-      <div class="row"><button id="copy">Copy invite</button></div>
-    </div>
-    <div class="stage" style="margin-top:12px">
-      <video id="me" class="mirror" autoplay playsinline muted></video>
-      <img id="review" alt="Your new shot" hidden>
-      <div id="camMsg" hidden><span id="camText"></span><button id="retryCam">Try camera again</button></div>
-      <div id="friendBox" hidden><video id="friend" class="mirror" autoplay playsinline muted></video></div>
+      <img id="qr" alt="QR code for your invite link" hidden>
+      <p id="noLink" class="note" style="margin-top:10px" hidden>This page was opened as a file, so there is no invite link. Open your booth from your website address to share one.</p>
+      <div class="row center"><a class="btn wa" id="whatsapp" target="_blank" rel="noopener">Share to WhatsApp</a><button id="copy">Copy invite</button></div>
+      <p class="note" style="margin-top:10px">Keep this booth open while your friend joins. Come straight back after sending.</p>
+    </section>
+    <div id="cams">
+      <div class="cam" id="myCam">
+        <video id="me" class="mirror" autoplay playsinline muted></video>
+        <img id="review" alt="Your new shot" hidden>
+        <div id="camMsg" hidden><span id="camText"></span><button id="retryCam">Try again</button></div>
+        <span class="tag">You</span>
+      </div>
+      <div class="cam" id="friendCam">
+        <span class="wait" id="friendWait">Friend's camera appears here</span>
+        <div id="friendBox" hidden><video id="friend" class="mirror" autoplay playsinline muted></video></div>
+        <span class="tag" id="friendTag">Friend</span>
+      </div>
       <div id="count" aria-live="assertive"></div>
       <div id="flash"></div>
     </div>
-    <div id="turn" aria-live="polite"></div>
-    <div class="row">
-      <button class="main" id="snap">Take my shot</button>
-      <button class="main" id="keep" hidden>Keep it</button>
-      <button id="again" hidden>Retake</button>
-      <button id="undo">Redo my last shot</button>
-      <label class="btn" style="margin:0">Use a photo instead<input id="upload" type="file" accept="image/*" hidden></label>
+    <p id="pose"></p>
+    <div id="controls">
+      <div id="shutter">
+        <label class="btn side" id="uploadBtn" title="Use a photo instead">Upload<input id="upload" type="file" accept="image/*" hidden></label>
+        <div>
+          <button class="main" id="snap" aria-label="Take my shot"></button>
+          <div id="decide" hidden><button class="main" id="keep">Keep it</button><button id="again">Retake</button></div>
+        </div>
+        <button class="side" id="timer" aria-label="Countdown length">3s</button>
+      </div>
+      <p id="why"></p>
+      <div class="row center"><button class="main" id="saveFile" hidden>Save booth file for my friend</button><button id="undo">Redo my last shot</button><button id="reconnect" hidden>Reconnect</button></div>
     </div>
-    <div class="row"><button id="saveFile" hidden>Save booth file for my friend</button><button id="reconnect" hidden>Reconnect</button><button id="leave" hidden>Back to start</button></div>
-  </section>
-  <section class="panel">
-    <canvas id="strip" aria-label="Your shared print"></canvas>
-    <div class="row swatches" id="frames" role="group" aria-label="Frame"></div>
-    <label style="margin-top:12px">Photo look
-      <select id="look"><option value="natural">Natural</option><option value="soft">Purikura soft</option><option value="mono">Black and white</option><option value="retro">Retro warm</option><option value="skin">Soft skin</option><option value="glow">Glow</option><option value="cool">Cool tone</option></select>
-    </label>
-    <label>Skin retouch: <span id="retouchValue">Off</span> <input id="retouch" type="range" min="0" max="100" step="5" value="0"></label>
-    <p class="note" id="retouchNote" role="status">Softens spots on detected faces. It runs on your device.</p>
-    <div class="row" style="margin:0 0 12px"><button id="compare" aria-pressed="false">Show original</button><button id="resetLook">Reset look</button></div>
-    <label>Caption <input id="caption" maxlength="28" value="miles apart, same frame"></label>
-    <div class="row"><button class="main" id="both" hidden>Save on both devices</button><button class="main" id="download" disabled>Download print</button><button id="share" hidden>Share</button><button id="fresh">New print</button></div>
-  </section>
+    <section id="decorate" class="panel" hidden>
+      <div class="field">Look</div><div class="chips pics" id="looks" role="group" aria-label="Photo look"></div>
+      <div class="field">Skin retouch</div><div class="chips" id="levels" role="group" aria-label="Skin retouch"></div>
+      <p class="note" id="retouchNote" role="status">Softens spots on detected faces. It runs on your device.</p>
+      <div class="row center" style="margin:0 0 12px"><button id="compare">Hold to see original</button><button id="resetLook">Reset look</button></div>
+      <div class="field">Frame colour</div><div class="chips swatches" id="frames" role="group" aria-label="Frame colour"></div>
+      <div class="field">Pattern</div><div class="chips" id="patterns" role="group" aria-label="Pattern"></div>
+      <div class="field">Stickers</div><div class="chips" id="stickers" role="group" aria-label="Stickers"></div>
+      <label>Caption <input id="caption" maxlength="28" value="miles apart, same frame"></label>
+      <div class="row"><button class="main wide" id="toSave">Next: Save</button></div>
+      <div class="row center"><button id="redo2">Redo my last shot</button></div>
+    </section>
+    <section id="savePanel" class="panel" hidden>
+      <button class="main wide" id="download">Save print</button>
+      <div class="row center"><button id="share" hidden>Share</button><button id="toDecorate">Keep decorating</button></div>
+      <p class="note" id="saveNote" style="margin-top:10px"></p>
+      <div class="row center" style="margin-top:36px"><button class="link" id="fresh">Start a new print</button></div>
+    </section>
+  </div>
+  <div id="printArea"><div id="printWrap"><canvas id="strip" aria-label="Your shared print"></canvas><div id="slots"></div></div></div>
 </div>
+<dialog id="confirm"><p id="confirmText" style="color:var(--ink)"></p><form method="dialog" class="row"><button value="no">Cancel</button><button class="main" value="yes" id="confirmYes">Yes</button></form></dialog>
 </main>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const LAYOUTS = {strip:3, grid:2, polaroid:1};
@@ -144,9 +241,13 @@ const FRAMES = {
   matcha:{bg:'#c9dfa5',ink:'#2f4521',deco:'#fffbe8'},
   night:{bg:'#17172b',ink:'#f6f3ff',deco:'#ffe27a'}
 };
-const LOOKS = ['natural','soft','mono','retro','skin','glow','cool'];
+const LOOK_NAMES = {natural:'Natural',soft:'Purikura',mono:'B&W',retro:'Retro',skin:'Soft skin',glow:'Glow',cool:'Cool'};
+const LOOKS = Object.keys(LOOK_NAMES);
+const PATTERNS = {plain:'Plain',dots:'Dots',checks:'Checks',stripes:'Stripes'};
+const STICKERS = {stars:'Stars',hearts:'Hearts',flowers:'Flowers',none:'None'};
+const POSES = ['Make half a heart with one hand','Point at each other','Peace sign by your cheek','Surprised face!','Blow a kiss across the miles','Rest your chin on your hands','Reach out for a high five','Your biggest smile'];
 const today = () => new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-const fresh = () => ({id:Math.random().toString(36).slice(2), layout:$('layout').value, frame:'milk', look:'natural', retouch:0, caption:$('caption').value, names:['',''], shots:{}, date:today()});
+const fresh = () => ({id:Math.random().toString(36).slice(2), layout:$('layout').value, frame:'milk', look:'natural', retouch:0, pattern:'plain', sticker:'stars', caption:$('caption').value, names:['',''], shots:{}, date:today()});
 let S, role = 0, mode = 'solo', peer, conn, call, stream, pending = null, busy = false, room = '';
 const images = {};
 
@@ -171,6 +272,7 @@ function clean(x){
   const s = {id:String(x.id), layout:x.layout, frame:Object.hasOwn(FRAMES,x.frame)?x.frame:'milk',
     date:typeof x.date==='string'?x.date.slice(0,20):undefined,
     look:LOOKS.includes(x.look)?x.look:'natural',
+    pattern:Object.hasOwn(PATTERNS,x.pattern)?x.pattern:'plain', sticker:Object.hasOwn(STICKERS,x.sticker)?x.sticker:'stars',
     retouch:Math.min(100,Math.max(0,Math.round(+x.retouch)||0)),
     caption:String(x.caption||'').slice(0,28), names:[0,1].map(i=>String(x.names?.[i]||'').slice(0,16)), shots:{}};
   for (let i=0;i<LAYOUTS[s.layout];i++) for (const r of [0,1]) if (okShot(x.shots?.[`${i}-${r}`])) s.shots[`${i}-${r}`] = x.shots[`${i}-${r}`];
@@ -198,22 +300,38 @@ function toShot(src, w, h, mirror){
   x.drawImage(src, (800-w*s)/2, (600-h*s)/2, w*s, h*s);
   return c.toDataURL('image/jpeg', .88);
 }
+let seconds = 3, audio, view = 'decorate', lastTurn = '', ejected = '', friendTimer, lock;
+function unlockAudio(){ try { audio ||= new AudioContext(); audio.resume(); } catch {} }
+function beep(freq, len, delay=0){
+  if (!audio) return;
+  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+delay;
+  o.frequency.value=freq; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t+len);
+}
+const shutterSound = () => { beep(1500,.05); beep(500,.09,.06); };
+function flash(){ $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go'); }
+function friendCountdown(n){
+  clearInterval(friendTimer);
+  const tick = () => { if (n<=0) { clearInterval(friendTimer); if (!busy) $('count').textContent=''; return; } if (!busy) $('count').textContent=n; n--; };
+  tick(); friendTimer=setInterval(tick,1000);
+}
 const wait = ms => new Promise(r => setTimeout(r,ms));
 async function snap(){
   const v = $('me'); if (!v.videoWidth || busy) return;
   const target = nextSlot(), id = S.id; busy = true; render();
-  for (const n of [3,2,1]) { $('count').textContent = n; await wait(800); }
+  send({type:'posing', id, seconds});
+  for (let n=seconds;n>0;n--) { $('count').textContent = n; beep(660,.06); await wait(1000); }
   $('count').textContent = '';
   busy = false;
   if (S.id !== id) return render();
-  $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+  flash(); shutterSound();
   review(target, toShot(v, v.videoWidth, v.videoHeight, true));
 }
 function review(slot, data){ pending = {slot,data}; $('review').src = data; render(); }
 function keep(){
   if (!pending) return;
   const {slot,data} = pending; pending = null;
-  S.shots[slot] = data; S.names[role] = myName();
+  S.shots[slot] = data; S.names[role] = myName(); if (complete()) say('');
   send({type:'shot', id:S.id, slot, data, name:S.names[role]});
   save(); render();
 }
@@ -319,7 +437,7 @@ function prepare(data, level){
 }
 function forgetFailed(){ for (const k in retouched) if (retouched[k].failed) delete retouched[k]; }
 async function printReady(){
-  compare = false; $('compare').setAttribute('aria-pressed','false'); $('compare').textContent='Show original';
+  compare = false;
   await Promise.all(Object.values(S.shots).map(d=>load(d).decode()));
   if (S.retouch) await Promise.all(Object.values(S.shots).map(d=>prepare(d,S.retouch).done));
   await document.fonts.ready; draw();
@@ -350,6 +468,33 @@ function star(x,cx,cy,r){
   for(let i=0;i<8;i++){ const a=i*Math.PI/4, q=i%2?r*.32:r; x.lineTo(cx+Math.cos(a)*q, cy+Math.sin(a)*q); }
   x.closePath(); x.fill();
 }
+function sticker(x,kind,cx,cy,r){
+  if (kind==='stars') return star(x,cx,cy,r);
+  x.beginPath();
+  if (kind==='hearts') {
+    x.moveTo(cx,cy+r*.9); x.bezierCurveTo(cx-r*1.6,cy-r*.1,cx-r*.7,cy-r*1.3,cx,cy-r*.4); x.bezierCurveTo(cx+r*.7,cy-r*1.3,cx+r*1.6,cy-r*.1,cx,cy+r*.9); x.fill();
+  } else if (kind==='flowers') {
+    for(let i=0;i<5;i++){ const a=i*Math.PI*.4; x.moveTo(cx+Math.cos(a)*r*.55+r*.45,cy+Math.sin(a)*r*.55); x.arc(cx+Math.cos(a)*r*.55,cy+Math.sin(a)*r*.55,r*.45,0,7); }
+    x.fill(); const old=x.fillStyle; x.fillStyle='#ffd24d'; x.beginPath(); x.arc(cx,cy,r*.35,0,7); x.fill(); x.fillStyle=old;
+  }
+}
+function pattern(x,kind,color,W,H){
+  if (kind==='plain') return;
+  x.save(); x.fillStyle=color; x.globalAlpha=.4;
+  if (kind==='dots') for(let y=16;y<H;y+=38) for(let q=16;q<W;q+=38){ x.beginPath(); x.arc(q,y,6,0,7); x.fill(); }
+  if (kind==='checks') for(let y=0;y<H;y+=32) for(let q=(y/32%2)*32;q<W;q+=64) x.fillRect(q,y,32,32);
+  if (kind==='stripes') for(let q=0;q<W;q+=48) x.fillRect(q,0,20,H);
+  x.restore();
+}
+function guide(geo,W,H){
+  const box=$('slots'); box.textContent='';
+  if (complete()) return;
+  const next=nextSlot();
+  for (const g of geo) {
+    const i=document.createElement('i'); if (g.k===next) i.className='next';
+    i.style.cssText=`left:${g.x/W*100}%;top:${g.y/H*100}%;width:${g.w/W*100}%;height:${g.h/H*100}%`; box.append(i);
+  }
+}
 function draw(){
   if (!S) return;
   const rows = LAYOUTS[S.layout], f = FRAMES[S.frame], c = $('strip'), x = c.getContext('2d', {willReadFrequently:true});
@@ -361,8 +506,11 @@ function draw(){
   c.width = pad*2 + cw*2 + gx;
   c.height = pad + rows*ch + (rows-1)*rowGap + 220;
   x.fillStyle = f.bg; x.fillRect(0,0,c.width,c.height);
+  pattern(x,S.pattern,f.deco,c.width,c.height);
+  const geo=[];
   for (let i=0;i<rows;i++) for (const r of [0,1]) {
     const k=`${i}-${r}`, px=pad+r*(cw+gx), py=pad+i*(ch+rowGap), data=S.shots[k];
+    geo.push({k,x:px,y:py,w:cw,h:ch});
     x.fillStyle = '#8a8fb0'; x.fillRect(px,py,cw,ch);
     const im = data && load(data);
     if (im && im.complete && im.naturalWidth) {
@@ -376,51 +524,107 @@ function draw(){
     }
   }
   x.fillStyle=f.deco;
-  [[26,28,22],[c.width-26,c.height-205,24],[c.width-70,c.height-60,16],[62,c.height-74,20]].forEach(a=>star(x,...a));
+  [[26,28,22],[c.width-26,c.height-205,24],[c.width-70,c.height-60,16],[62,c.height-74,20]].forEach(a=>sticker(x,S.sticker,...a));
   x.fillStyle=f.ink; x.textAlign='center';
   const b=c.height-220, mid=c.width/2, max=c.width-180;
   x.font="600 70px Caveat, cursive"; x.fillText(S.caption, mid, b+92, max);
   x.font="34px 'Mochiy Pop One', sans-serif"; x.fillText(`${nameOf(0)} ♡ ${nameOf(1)}`, mid, b+148, max);
   S.date ||= today();
   x.font="500 24px 'Zen Maru Gothic', sans-serif"; x.fillText(S.date, mid, b+190);
+  guide(geo,c.width,c.height);
 }
 
 /* ---------- UI ---------- */
+function currentStep(){
+  if (complete()) return view;
+  return mode==='live' && role===0 && !conn?.open ? 'invite' : 'shoot';
+}
+function press(id,val){ for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v===String(val)); }
+function thumbs(){
+  const own = S.shots[`0-${role}`] || Object.values(S.shots)[0]; if (!own) return;
+  const im = load(own); if (!im.complete || !im.naturalWidth) return;
+  for (const b of $('looks').children) {
+    if (b.dataset.shot===own) continue;
+    const x=b.firstChild.getContext('2d',{willReadFrequently:true});
+    x.drawImage(im,0,0,144,108); applyLook(x,0,0,144,108,b.dataset.v); b.dataset.shot=own;
+  }
+}
 function render(){
   if (!S) return;
-  const next = nextSlot(), done = complete();
+  const next = nextSlot(), done = complete(), step = currentStep();
   const myTurn = !!next && +next.split('-')[1] === role;
   if (pending && (pending.slot !== next || !myTurn)) pending = null;
   const linked = mode !== 'live' || !!conn?.open;
+  const mineDone = slots().filter(k=>k.endsWith('-'+role)).every(k=>S.shots[k]);
+  const shooting = step==='shoot' || step==='invite';
+  const other = nameOf(1-role);
+  $('booth').dataset.step = step;
+  for (const b of document.querySelectorAll('#steps button')) {
+    b.setAttribute('aria-current', b.dataset.s===step ? 'step' : 'false');
+    b.disabled = !(done && (b.dataset.s==='decorate' || b.dataset.s==='save'));
+  }
+  document.querySelector('#steps [data-s=invite]').parentElement.hidden = mode!=='live' || role!==0;
+  $('invite').hidden = step!=='invite';
+  $('cams').hidden = $('controls').hidden = step!=='shoot';
+  $('pose').hidden = step!=='shoot' || !next;
+  $('decorate').hidden = step!=='decorate';
+  $('savePanel').hidden = step!=='save';
+  $('turn').hidden = !shooting;
+
+  // cameras sit in the same left/right order as the print; whoever is posing gets more room
+  $('myCam').style.order = role; $('friendCam').style.order = 1-role;
+  $('friendCam').hidden = mode!=='live';
+  $('myCam').classList.toggle('active', mode==='live' && myTurn && linked);
+  $('friendCam').classList.toggle('active', mode==='live' && !!next && !myTurn && linked);
+  for (const id of ['myCam','friendCam']) $(id).style.aspectRatio = S.layout==='polaroid' ? '520/680' : '4/3';
+  $('cams').style.width = S.layout!=='polaroid' ? '100%' : mode==='live' ? 'min(100%,250px)' : 'min(100%,160px)';
+  $('cams').style.alignSelf = 'center';
+  $('cams').style.justifyContent = 'center';
+  $('friendTag').textContent = other; $('friendWait').textContent = `${other}'s camera appears here`;
+
   $('review').hidden = !pending;
-  $('snap').hidden = !!pending; $('keep').hidden = $('again').hidden = !pending;
+  $('snap').hidden = !!pending; $('decide').hidden = !pending;
   $('snap').disabled = !myTurn || !stream || busy || !linked;
   $('upload').disabled = !myTurn || busy || !linked;
-  $('upload').parentElement.style.opacity = $('upload').disabled ? .45 : 1;
-  $('undo').disabled = busy || !linked || !slots().some(k=>k.endsWith('-'+role)&&S.shots[k]);
-  const mineDone = slots().filter(k=>k.endsWith('-'+role)).every(k=>S.shots[k]);
+  $('uploadBtn').style.opacity = $('upload').disabled ? .45 : 1;
+  $('timer').disabled = busy; $('timer').textContent = seconds+'s';
+  const canUndo = linked && !busy && slots().some(k=>k.endsWith('-'+role)&&S.shots[k]);
+  $('undo').hidden = !canUndo; $('redo2').disabled = !canUndo;
   $('saveFile').hidden = !(mode==='solo' && mineDone);
-  $('turn').textContent = done ? 'Your print is ready. Download it!'
-    : !linked ? 'Waiting for your friend to connect…'
-    : pending ? 'Like it?'
-    : mode==='solo' && mineDone ? 'Your side is done. Save the booth file and send it to your friend.'
-    : myTurn ? `Your turn: shot ${+next[0]+1} of ${LAYOUTS[S.layout]}`
-    : `${nameOf(1-role)}'s turn. Cheer them on!`;
-  $('download').disabled = !done;
+  $('why').textContent = busy ? 'Hold your pose…'
+    : pending ? 'Happy with it? Keep it to add it to the print.'
+    : !linked ? 'Buttons unlock when your friend is connected.'
+    : mode==='solo' && mineDone ? 'Send the booth file to your friend to finish the print.'
+    : !myTurn ? `Shutter unlocks after ${other}'s shot.`
+    : !stream ? 'Camera not ready. Allow access, or use Upload.' : 'Tap the round button when you are ready.';
+  const number = next ? +next[0]+1 : 0;
+  $('turn').textContent = step==='invite' ? 'Waiting for your friend to join'
+    : !linked ? 'Not connected'
+    : mode==='solo' && mineDone ? 'Your side is done!'
+    : myTurn ? `Your turn · shot ${number} of ${LAYOUTS[S.layout]}`
+    : `${other} is posing · shot ${number} of ${LAYOUTS[S.layout]}`;
+  $('turn').classList.toggle('mine', step==='shoot' && myTurn && linked);
+  if (next) { const seed=[...S.id].reduce((a,c)=>a+c.charCodeAt(0),0); $('pose').textContent = 'Pose idea: '+POSES[(seed+number-1)%POSES.length]; }
+
+  const turnKey = step==='shoot' && linked && myTurn ? S.id+next : '';
+  if (turnKey && turnKey!==lastTurn && mode==='live') { navigator.vibrate?.(150); beep(880,.12); beep(1175,.18,.13); }
+  lastTurn = turnKey;
+
   $('share').hidden = !(done && navigator.canShare);
-  $('both').hidden = !(done && mode==='live' && conn?.open);
+  $('saveNote').textContent = mode==='live' && conn?.open ? `${other} will be asked whether to save the same print.` : 'The print saves to this device.';
   $('caption').value = document.activeElement === $('caption') ? $('caption').value : S.caption;
-  $('look').value = S.look;
-  $('retouch').value = S.retouch;
-  $('retouchValue').textContent = !S.retouch ? 'Off' : S.retouch<=35 ? `Low (${S.retouch})` : S.retouch<=70 ? `Medium (${S.retouch})` : `High (${S.retouch})`;
+  press('looks',S.look); press('frames',S.frame); press('patterns',S.pattern); press('stickers',S.sticker); press('levels',S.retouch);
   if (!S.retouch) note('Softens spots on detected faces. It runs on your device.');
-  $('leave').hidden = !(mode==='solo' || !conn?.open);
-  [...$('frames').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.f===S.frame));
+  if (!done) { view='decorate'; $('ask').hidden = true; }
   draw();
+  if (done) thumbs();
+  if (done && ejected!==S.id) { ejected=S.id; const w=$('printWrap'); w.classList.remove('eject'); void w.offsetWidth; w.classList.add('eject'); scrollTo(0,0); }
+  if (!done) ejected='';
 }
 function enter(){
-  S.names[role] = myName(); store('booth-name', $('name').value);
-  $('lobby').hidden = true; $('booth').hidden = false;
+  unlockAudio(); S.names[role] = myName(); store('booth-name', $('name').value);
+  $('lobby').hidden = true; $('booth').hidden = false; document.body.classList.add('inbooth'); view='decorate';
+  navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});
   render(); startCamera(); save();
 }
 function save(){ if (mode==='solo') store('booth-draft', JSON.stringify({role,S})); }
@@ -452,7 +656,7 @@ async function newPeer(id){
 async function host(){
   mode='live'; role=0; S=fresh(); room=makeCode();
   peer = await newPeer('faraway-booth-'+room); if (!peer) return;
-  $('roomCode').textContent = room; $('invite').hidden = false;
+  $('roomCode').textContent = room; showInvite();
   peer.on('connection', c => {
     if (conn?.open) return c.on('open', () => { c.send({type:'full'}); setTimeout(()=>c.close(),500); });
     wire(c);
@@ -472,7 +676,7 @@ async function join(code, keepPrint){
 function wire(c){
   conn = c;
   c.on('open', () => {
-    say('Connected. Have fun!'); $('invite').hidden = true; $('reconnect').hidden = true;
+    say('Connected. Have fun!'); $('reconnect').hidden = true; setTimeout(()=>{ if ($('status').textContent==='Connected. Have fun!') say(''); },3000);
     if (role===0) c.send({type:'sync', S});
     else { c.send({type:'hello', name:myName()}); if (stream) showCall(peer.call(c.peer, stream)); }
     render();
@@ -481,7 +685,7 @@ function wire(c){
   c.on('close', () => {
     if (conn !== c || c.full) return;
     say('Your friend disconnected. Your shots are still here.');
-    $('friendBox').hidden = true; if (role===0) $('invite').hidden = false; else $('reconnect').hidden = false;
+    $('friendBox').hidden = true; $('ask').hidden = true; if (role===1) $('reconnect').hidden = false;
     render();
   });
 }
@@ -489,9 +693,12 @@ async function savePrint(){
   await printReady();
   download(await printBlob(), 'faraway photobooth.png');
 }
-// both sides take the sender's frame, look, caption, names and date, so the two files match
+// both sides take the sender's decoration, caption, names and date, so the two files match
+const SHARED = ['frame','look','retouch','pattern','sticker','caption','names','date'];
+let offer;
 function applyPrint(p){
-  const n = clean({...S, frame:p?.frame, look:p?.look, retouch:p?.retouch, caption:p?.caption, names:p?.names, date:p?.date});
+  const picked = Object.fromEntries(SHARED.map(k=>[k,p?.[k]]));
+  const n = clean({...S, ...picked});
   if (n) { S=n; $('caption').blur(); render(); }
 }
 function receive(m){
@@ -507,13 +714,14 @@ function receive(m){
   else if (m.id !== S.id) return;
   else if (m.type==='save') {
     if (!complete()) return;
-    applyPrint(m.print);
-    savePrint().then(()=>say('Your friend saved the print to both devices. If you do not see it, tap Download print.'));
+    offer = m.print; $('askText').textContent = `${nameOf(1-role)} saved the print. Save the same one on your device?`;
+    $('ask').hidden = false; navigator.vibrate?.(150); $('ask').scrollIntoView({block:'nearest'}); return;
   }
-  else if (m.type==='shot' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role)) && okShot(m.data)) { S.shots[m.slot]=m.data; S.names[1-role]=String(m.name).slice(0,16); }
+  else if (m.type==='posing') { friendCountdown(Math.min(10,Math.max(0,+m.seconds||0))); return; }
+  else if (m.type==='shot' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role)) && okShot(m.data)) { S.shots[m.slot]=m.data; S.names[1-role]=String(m.name).slice(0,16); clearInterval(friendTimer); if (!busy) { $('count').textContent=''; flash(); } }
   else if (m.type==='undo' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role))) delete S.shots[m.slot];
   else if (m.type==='set') {
-    const n = ['frame','look','retouch','caption'].includes(m.key) && clean({...S,[m.key]:m.val});
+    const n = ['frame','look','retouch','pattern','sticker','caption'].includes(m.key) && clean({...S,[m.key]:m.val});
     if (n) S[m.key]=n[m.key];
   }
   render();
@@ -536,14 +744,50 @@ async function openFile(file){
     mode='solo'; S=n;
     const count = r => Object.keys(n.shots).filter(k=>k.endsWith('-'+r)).length;
     role = count(0) > count(1) ? 1 : 0;
-    $('invite').hidden=true; enter(); say(complete() ? 'This print is complete.' : 'Booth file opened. Your turn.');
+    enter(); say(complete() ? 'This print is complete.' : 'Booth file opened. Your turn.');
   } catch { say('That file is not a booth file. Choose the .booth file your friend sent.'); }
 }
 
 /* ---------- wiring ---------- */
-for (const [k,f] of Object.entries(FRAMES)) {
-  const b=document.createElement('button'); b.dataset.f=k; b.style.background=f.bg; b.title=k; b.setAttribute('aria-label',k+' frame');
-  b.onclick=()=>setting('frame',k); $('frames').append(b);
+function options(id, entries, key, make){
+  for (const [v,label] of entries) {
+    const b=document.createElement('button'); b.type='button'; b.dataset.v=v;
+    if (make) make(b,v,label); else b.textContent=label;
+    b.onclick=()=>{ if (key==='retouch') forgetFailed(); setting(key, key==='retouch'?+v:v); if (key==='look' && v==='skin' && !S.retouch) setting('retouch',30); };
+    $(id).append(b);
+  }
+}
+options('looks', Object.entries(LOOK_NAMES), 'look', (b,v,label)=>{ const c=document.createElement('canvas'); c.width=144; c.height=108; b.append(c,label); });
+options('levels', [[0,'Off'],[30,'Low'],[60,'Medium'],[90,'High']], 'retouch');
+options('frames', Object.keys(FRAMES).map(k=>[k,k[0].toUpperCase()+k.slice(1)]), 'frame', (b,v,label)=>{ const c=document.createElement('span'); c.style.background=FRAMES[v].bg; b.append(c,label); });
+options('patterns', Object.entries(PATTERNS), 'pattern');
+options('stickers', Object.entries(STICKERS), 'sticker');
+for (const [v,label,n] of [['strip','Strip · 3 each',3],['grid','Grid · 2 each',2],['polaroid','Polaroid · 1 each',1]]) {
+  const b=document.createElement('button'), m=document.createElement('span'); b.type='button'; b.dataset.v=v; m.className='mini';
+  for (let i=0;i<n*2;i++) m.append(document.createElement('b'));
+  if (n===1) for (const q of m.children) q.style.height='30px';
+  b.append(m,label); b.onclick=()=>{ $('layout').value=v; press('layouts',v); }; $('layouts').append(b);
+}
+press('layouts',$('layout').value);
+
+function ask(text, yes, then){
+  $('confirmText').textContent=text; $('confirmYes').textContent=yes; $('confirm').returnValue='';
+  $('confirm').onclose=()=>{ if ($('confirm').returnValue==='yes') then(); }; $('confirm').showModal();
+}
+// Your website address, e.g. 'https://yourname.github.io/photobooth/'.
+// Only needed if the page is ever opened as a downloaded file.
+const SITE_URL = '';
+function inviteLink(){
+  const base = /^https?:$/.test(location.protocol) ? location.origin+location.pathname : SITE_URL;
+  return base ? `${base}?room=${room}` : '';
+}
+function showInvite(){
+  const link = inviteLink();
+  $('whatsapp').hidden = $('copy').hidden = !link;
+  $('noLink').hidden = !!link;
+  if (link) $('whatsapp').href = 'https://wa.me/?text='+encodeURIComponent(`Join my photobooth! ${link}`);
+  $('qr').hidden = !(link && window.qrcode);
+  if (!$('qr').hidden) { const q=qrcode(0,'M'); q.addData(link); q.make(); $('qr').src=q.createDataURL(5,10); }
 }
 const FLOWS = {
   create:{title:'Create a booth', help:'Pick your name and print style. You will get an invite code next.', show:['layoutField','create']},
@@ -574,58 +818,64 @@ $('solo').onclick = () => { if (valid()) { mode='solo'; role=0; S=fresh(); enter
 $('openBtn').onclick = () => { if (valid()) $('file').click(); };
 for (const id of ['name','code']) $(id).onkeydown = e => { if (e.key==='Enter') $(flow==='later'?'solo':flow).click(); };
 $('leave').onclick = () => {
-  if (mode==='live' && Object.keys(S.shots).length && $('leave').textContent==='Back to start') { $('leave').textContent='Tap again to leave'; setTimeout(()=>$('leave').textContent='Back to start',3000); return; }
-  location.href = location.pathname;
+  const go = () => location.href = location.pathname;
+  if (Object.keys(S.shots).length) ask(mode==='live' ? 'Leave this booth? Unsaved photos will be lost.' : 'Go back to start? Your booth file draft stays on this device.', 'Leave', go); else go();
 };
 $('file').onchange = e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value=''; };
 $('snap').onclick = snap;
 $('keep').onclick = keep;
 $('again').onclick = () => { pending=null; render(); };
 $('undo').onclick = undo;
+$('redo2').onclick = undo;
+$('timer').onclick = () => { seconds = seconds===3?5:seconds===5?10:3; render(); };
+for (const b of document.querySelectorAll('#steps button')) b.onclick = () => { view=b.dataset.s; render(); };
+$('toSave').onclick = () => { view='save'; render(); scrollTo(0,0); };
+$('toDecorate').onclick = () => { view='decorate'; render(); };
+document.addEventListener('pointerdown', unlockAudio, {once:true});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S) navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{}); });
 $('retryCam').onclick = () => startCamera().then(()=>{ if (role===1 && stream && conn?.open) showCall(peer.call(conn.peer, stream)); });
 $('upload').onchange = async e => {
   const file=e.target.files[0], slot=nextSlot(); e.target.value=''; if (!file || !slot) return;
   try { const im=await createImageBitmap(file); review(slot, toShot(im, im.width, im.height, false)); }
   catch { say('That photo could not be read. Try a JPG or PNG.'); }
 };
-$('look').onchange = e => {
-  setting('look', e.target.value);
-  if (e.target.value==='skin' && !S.retouch) setting('retouch', 30); // Soft skin starts at Low
-};
-$('retouch').oninput = e => { $('retouchValue').textContent = +e.target.value || 'Off'; };
-$('retouch').onchange = e => { forgetFailed(); setting('retouch', +e.target.value); };
-$('compare').onclick = () => {
-  compare = !compare; $('compare').setAttribute('aria-pressed', compare);
-  $('compare').textContent = compare ? 'Show edited' : 'Show original'; draw();
-};
-$('resetLook').onclick = () => { compare=false; $('compare').setAttribute('aria-pressed','false'); $('compare').textContent='Show original'; setting('look','natural'); setting('retouch',0); };
+function peek(on){ if (compare===on || currentStep()!=='decorate') return; compare=on; draw(); }
+for (const el of [$('compare'),$('strip')]) {
+  el.addEventListener('pointerdown', ()=>peek(true));
+  for (const ev of ['pointerup','pointerleave','pointercancel']) el.addEventListener(ev, ()=>peek(false));
+  el.addEventListener('contextmenu', e=>e.preventDefault());
+}
+$('compare').onkeydown = e => { if (e.key===' '||e.key==='Enter') { e.preventDefault(); peek(true); } };
+$('compare').onkeyup = () => peek(false);
+$('resetLook').onclick = () => { compare=false; setting('look','natural'); setting('retouch',0); };
 $('caption').oninput = e => setting('caption', e.target.value);
 $('saveFile').onclick = () => download(new Blob([JSON.stringify(S)],{type:'application/json'}), `booth from ${myName().replace(/[^\p{L}\p{N} ]/gu,'')}.booth`);
-$('download').onclick = savePrint;
-$('both').onclick = () => {
-  const {frame,look,retouch,caption,names,date} = S;
-  send({type:'save', id:S.id, print:{frame,look,retouch,caption,names,date}});
-  savePrint().then(()=>say('Saved here and sent the save request to your friend.'));
+$('download').onclick = () => {
+  send({type:'save', id:S.id, print:Object.fromEntries(SHARED.map(k=>[k,S[k]]))});
+  savePrint().then(()=>say('Saved. Check your downloads.'), ()=>say('Saving failed. Try again.'));
 };
+$('accept').onclick = () => { $('ask').hidden=true; applyPrint(offer); view='save'; render(); savePrint().then(()=>say('Saved. Check your downloads.'), ()=>say('Saving failed. Try again.')); };
+$('decline').onclick = () => { $('ask').hidden=true; };
 $('share').onclick = async () => {
   await printReady();
   const file = new File([await printBlob()], 'faraway photobooth.png', {type:'image/png'});
   navigator.share({files:[file]}).catch(()=>{});
 };
+function newPrint(){
+  const keepStyle=Object.fromEntries(['frame','look','retouch','pattern','sticker','names'].map(k=>[k,S[k]]));
+  S={...fresh(), ...keepStyle, layout:S.layout}; role = mode==='solo'?0:role; S.names[role]=myName(); pending=null;
+  send({type:'sync',S}); save(); say(''); render();
+}
 $('fresh').onclick = () => {
   if (mode==='live' && role===1) return say('Ask your friend who opened the booth to start the new print.');
-  if (Object.keys(S.shots).length && $('fresh').textContent==='New print') { $('fresh').textContent='Tap again to clear'; setTimeout(()=>$('fresh').textContent='New print',3000); return; }
-  $('fresh').textContent='New print';
-  const keepStyle={frame:S.frame, look:S.look, retouch:S.retouch, names:S.names};
-  S={...fresh(), ...keepStyle, layout:S.layout}; role = mode==='solo'?0:role; S.names[role]=myName(); pending=null;
-  send({type:'sync',S}); save(); render();
+  ask('Start a new print? This clears all the photos for both of you. Save first if you want to keep them.', 'Start new', newPrint);
 };
 $('reconnect').onclick = () => {
   if (role===1) join(room, S);
   else if (peer && !peer.destroyed) { peer.reconnect(); say('Booth reopened. Ask your friend to join again.'); }
 };
 $('copy').onclick = () => {
-  const link = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}?room=${room}` : `Booth code: ${room}`;
+  const link = inviteLink();
   navigator.clipboard.writeText(link).then(()=>say('Invite copied.'), ()=>say(link));
 };
 document.fonts?.ready.then(()=>draw());
