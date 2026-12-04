@@ -32,12 +32,33 @@ label{display:block;font-weight:700;font-size:13px;margin:0 0 10px}
 #steps button{width:100%;padding:5px 2px;font-size:12px;border-color:transparent;background:#fff9}
 #steps li{flex:1;min-width:0}
 #steps button[aria-current=step]{background:var(--ink);color:#fff;opacity:1}
+#callbar{order:1;flex-wrap:wrap;display:flex;justify-content:center;align-items:center;gap:8px}
+#callbar button{white-space:nowrap;display:flex;align-items:center;gap:6px;padding:7px 13px;font-size:14px;min-height:40px}
+#callbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#callbar .slash{display:none}
+#callbar button.off{background:var(--ink);color:#fff}
+#callbar button.off .slash{display:inline}
+#guard{min-height:30px!important;padding:3px 12px!important;font-size:12px!important}
+#guard[aria-pressed=true]{background:#d4f7e0}
+#callbar select{flex:0 1 86px;width:86px;min-width:0;font-size:13px;padding:7px 4px}
+#booth[data-step=shoot]{gap:8px}
+#booth[data-step=shoot] #pose{font-size:1.15rem}
+#hear{background:var(--pink)}
+.dot{width:9px;height:9px;border-radius:50%;background:#b9bdd8}
+.dot.talking{background:#1fbf62;box-shadow:0 0 0 4px #1fbf6244}
+.cam.talking .tag{background:#9ff0b4}
+.cam.talking::after{content:'';position:absolute;inset:0;z-index:2;box-shadow:inset 0 0 0 3px #33d977;pointer-events:none}
 #turn{order:1;font:400 1.05rem 'Mochiy Pop One',sans-serif;text-align:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 10px}
 #turn.mine{background:var(--pink);color:#23060f}
 #invite{order:2}
-#cams{order:3;position:relative;display:flex;gap:4px;align-items:center}
-.cam{position:relative;flex:1 1 0;min-width:0;aspect-ratio:4/3;background:#15173a;border-radius:10px;overflow:hidden;transition:flex-grow .3s}
-.cam.active{flex-grow:1.8;outline:3px solid var(--pink);outline-offset:-3px}
+#cams{order:3;position:relative;display:flex;gap:0;align-items:stretch;align-self:center;width:100%;margin:0 auto}
+#cams.two.tall{width:min(100%,43vh)}
+#cams.one.tall{width:min(100%,25vh)}
+#cams.one.wide{width:min(100%,360px)}
+@media(min-width:761px){#cams.two.tall{width:min(100%,72vh)}#cams.one.tall{width:min(100%,44vh)}}
+.cam{position:relative;flex:1 1 0;min-width:0;aspect-ratio:3/4;background:#15173a;overflow:hidden}
+.cam.active{outline:3px solid var(--pink);outline-offset:-3px}
+.cam img{z-index:1}
 .cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;left:6px;bottom:6px;z-index:2;font-size:12px;font-weight:700;background:#fffd;border-radius:99px;padding:1px 9px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;color:#fff;font-size:13px}
@@ -51,7 +72,7 @@ label{display:block;font-weight:700;font-size:13px;margin:0 0 10px}
 #pose{order:4;margin:0;text-align:center;font:600 1.35rem Caveat,cursive;color:var(--ink);line-height:1.2}
 #printArea{order:5;min-width:0;text-align:center}
 #printWrap{position:relative;display:inline-block;max-width:100%;line-height:0;filter:drop-shadow(0 5px 9px #23265a44)}
-#strip{display:block;max-width:100%;max-height:27vh;width:auto;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#strip{display:block;max-width:100%;max-height:15vh;width:auto;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #booth:not([data-step=shoot]) #strip{max-height:56vh}
 #booth[data-step=invite] #strip{max-height:30vh}
 #slots{position:absolute;inset:0;pointer-events:none}
@@ -98,7 +119,8 @@ body.inbooth main{padding-top:10px}
   #booth{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
   #topbar{grid-column:1/-1}
   .left{display:flex;flex-direction:column;gap:12px;min-width:0}
-  #printArea{grid-column:2;grid-row:2}
+  #callbar{grid-column:1/-1}
+  #printArea{grid-column:2;grid-row:3}
   #strip,#booth:not([data-step=shoot]) #strip{max-height:76vh}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -114,7 +136,7 @@ input[type=range]{padding:0;border:0;accent-color:var(--pink)}
 button[aria-pressed=true]{background:var(--line)}
 #status{font-weight:700;font-size:14px;margin:6px 0;color:var(--ink)}
 #status:empty{display:none}
-#status{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:10px 16px;background:var(--ink);color:#fff;border-radius:14px;text-align:center;cursor:pointer}
+#status{position:fixed;z-index:20;left:16px;right:16px;top:calc(8px + env(safe-area-inset-top,0px));max-width:480px;margin:0 auto;padding:10px 16px;background:var(--ink);color:#fff;border-radius:14px;text-align:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -144,6 +166,9 @@ button[aria-pressed=true]{background:var(--line)}
         <option value="polaroid">Polaroid: 1 shot each</option>
       </select>
     </div>
+    <label id="shapeField">Photo shape
+      <select id="shape"><option value="tall">Tall: best on phones</option><option value="wide">Wide: best on laptops</option></select>
+    </label>
     <label id="codeField">Booth code <input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="6 characters"></label>
     <p id="formError" role="alert"></p>
     <div class="row">
@@ -164,6 +189,14 @@ button[aria-pressed=true]{background:var(--line)}
       <li><button data-s="decorate" disabled>Decorate</button></li><li><button data-s="save" disabled>Save</button></li>
     </ol>
   </div>
+  <div id="callbar" role="group" aria-label="Voice chat" hidden>
+    <button id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg><span id="micText">Mic on</span></button>
+    <button id="speaker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/><path class="slash" d="M4 4l16 16"/></svg><span id="speakerText">Speaker</span><i class="dot" id="friendDot"></i></button>
+    <select id="output" aria-label="Play sound through" hidden></select>
+    <button id="guard"><span id="guardText">Echo guard on</span></button>
+    <button id="hear" hidden>Tap to hear your friend</button>
+  </div>
+  <audio id="voice" autoplay></audio>
   <div class="left">
     <div id="turn" aria-live="polite"></div>
     <section id="ask" class="panel" hidden>
@@ -176,7 +209,7 @@ button[aria-pressed=true]{background:var(--line)}
       <img id="qr" alt="QR code for your invite link" hidden>
       <p id="noLink" class="note" style="margin-top:10px" hidden>This page was opened as a file, so there is no invite link. Open your booth from your website address to share one.</p>
       <div class="row center"><a class="btn wa" id="whatsapp" target="_blank" rel="noopener">Share to WhatsApp</a><button id="copy">Copy invite</button></div>
-      <p class="note" style="margin-top:10px">Keep this booth open while your friend joins. Come straight back after sending.</p>
+      <p class="note" style="margin-top:10px">Voice chat starts when your friend joins. Keep this booth open while your friend joins. Come straight back after sending.</p>
     </section>
     <div id="cams">
       <div class="cam" id="myCam">
@@ -188,6 +221,7 @@ button[aria-pressed=true]{background:var(--line)}
       <div class="cam" id="friendCam">
         <span class="wait" id="friendWait">Friend's camera appears here</span>
         <div id="friendBox" hidden><video id="friend" class="mirror" autoplay playsinline muted></video></div>
+        <img id="partnerShot" alt="Your friend's half of this row" hidden>
         <span class="tag" id="friendTag">Friend</span>
       </div>
       <div id="count" aria-live="assertive"></div>
@@ -214,6 +248,8 @@ button[aria-pressed=true]{background:var(--line)}
       <div class="field">Frame colour</div><div class="chips swatches" id="frames" role="group" aria-label="Frame colour"></div>
       <div class="field">Pattern</div><div class="chips" id="patterns" role="group" aria-label="Pattern"></div>
       <div class="field">Stickers</div><div class="chips" id="stickers" role="group" aria-label="Stickers"></div>
+      <div class="field">Symbol between names</div><div class="chips" id="joiners" role="group" aria-label="Symbol between names"></div>
+      <label>Or type any emoji <input id="customJoiner" autocomplete="off" placeholder="Tap and pick from your keyboard"></label>
       <label>Caption <input id="caption" maxlength="28" value="miles apart, same frame"></label>
       <div class="row"><button class="main wide" id="toSave">Next: Save</button></div>
       <div class="row center"><button id="redo2">Redo my last shot</button></div>
@@ -247,9 +283,11 @@ const LOOK_NAMES = {natural:'Natural',soft:'Purikura',mono:'B&W',retro:'Retro',s
 const LOOKS = Object.keys(LOOK_NAMES);
 const PATTERNS = {plain:'Plain',dots:'Dots',checks:'Checks',stripes:'Stripes'};
 const STICKERS = {stars:'Stars',hearts:'Hearts',flowers:'Flowers',none:'None'};
+const JOINERS = ['♡','❤️','✨','🌸','⭐','🫶','🤝','🎀','🦋','😂'];
+const oneEmoji = t => { t=String(t||'').trim(); if (!t) return ''; const g = window.Intl?.Segmenter ? [...new Intl.Segmenter().segment(t)].pop().segment : Array.from(t).pop(); return g.length<=16 ? g : ''; };
 const POSES = ['Make half a heart with one hand','Point at each other','Peace sign by your cheek','Surprised face!','Blow a kiss across the miles','Rest your chin on your hands','Reach out for a high five','Your biggest smile'];
 const today = () => new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-const fresh = () => ({id:Math.random().toString(36).slice(2), layout:$('layout').value, frame:'milk', look:'natural', retouch:0, pattern:'plain', sticker:'stars', caption:$('caption').value, names:['',''], shots:{}, date:today()});
+const fresh = () => ({id:Math.random().toString(36).slice(2), layout:$('layout').value, shape:$('shape').value, frame:'milk', look:'natural', retouch:0, pattern:'plain', sticker:'stars', joiner:'♡', caption:$('caption').value, names:['',''], shots:{}, date:today()});
 let S, role = 0, mode = 'solo', peer, conn, call, stream, pending = null, busy = false, room = '';
 const images = {};
 
@@ -273,9 +311,10 @@ const complete = () => slots().every(k => S.shots[k]);
 const okShot = d => typeof d === 'string' && d.startsWith('data:image/jpeg;base64,') && d.length < 2e6;
 function clean(x){
   if (!x || !LAYOUTS[x.layout]) return null;
-  const s = {id:String(x.id), layout:x.layout, frame:Object.hasOwn(FRAMES,x.frame)?x.frame:'milk',
+  const s = {id:String(x.id), layout:x.layout, shape:x.shape==='tall'?'tall':'wide', frame:Object.hasOwn(FRAMES,x.frame)?x.frame:'milk',
     date:typeof x.date==='string'?x.date.slice(0,20):undefined,
     look:LOOKS.includes(x.look)?x.look:'natural',
+    joiner:oneEmoji(x.joiner)||'♡',
     pattern:Object.hasOwn(PATTERNS,x.pattern)?x.pattern:'plain', sticker:Object.hasOwn(STICKERS,x.sticker)?x.sticker:'stars',
     retouch:Math.min(100,Math.max(0,Math.round(+x.retouch)||0)),
     caption:String(x.caption||'').slice(0,28), names:[0,1].map(i=>String(x.names?.[i]||'').slice(0,16)), shots:{}};
@@ -286,22 +325,112 @@ function clean(x){
 /* ---------- camera ---------- */
 let camReq;
 function startCamera(){ return camReq ||= openCamera().finally(()=>camReq=null); }
+const AUDIO = {echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1, voiceIsolation:true};
+const VIDEO = {facingMode:'user',width:{ideal:1280},height:{ideal:960}};
 async function openCamera(){
   if (stream) return;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
-    $('me').srcObject = stream; $('camMsg').hidden = true;
-  } catch {
-    $('camText').textContent = 'The camera is unavailable. Allow camera access, or use a photo instead.';
-    $('camMsg').hidden = false;
-  }
+  const live = mode==='live';
+  // ask for both; if one is refused, carry on with the other
+  const tries = live ? [{video:VIDEO,audio:AUDIO},{video:VIDEO},{audio:AUDIO}] : [{video:VIDEO}];
+  for (const t of tries) { try { stream = await navigator.mediaDevices.getUserMedia(t); break; } catch {} }
+  const hasVideo = !!stream?.getVideoTracks().length;
+  if (stream) { $('me').srcObject = stream; if (micTrack()) micTrack().contentHint='speech'; applyMic(); watchLevel('myCam', stream); listOutputs(); }
+  $('camMsg').hidden = hasVideo;
+  if (!hasVideo) $('camText').textContent = 'The camera is unavailable. Allow camera access, or use a photo instead.';
   render();
 }
+
+/* ---------- voice ---------- */
+let micOn = true, speakerOn = true, friendMuted = false, gate;
+const meters = {};
+const micTrack = () => stream?.getAudioTracks()[0];
+function applyMic(){ const t=micTrack(); if (t) t.enabled = micOn && !gate; }
+// keep the booth's own beeps out of the friend's ears
+function duck(ms){ clearTimeout(gate); gate=setTimeout(()=>{ gate=0; applyMic(); }, ms); applyMic(); }
+const tellMic = () => send({type:'mic', on:micOn && !!micTrack()});
+function watchLevel(id, media){
+  meters[id]?.source.disconnect(); delete meters[id];
+  if (!audio || !media.getAudioTracks().length) return;
+  const source = audio.createMediaStreamSource(media), node = audio.createAnalyser(); node.fftSize=512; source.connect(node);
+  meters[id] = {source, node, data:new Uint8Array(512), until:0};
+}
+setInterval(() => {
+  for (const id of ['myCam','friendCam']) {
+    const m=meters[id]; let on=false;
+    if (m) {
+      m.node.getByteTimeDomainData(m.data);
+      if (Math.sqrt(m.data.reduce((a,v)=>a+(v-128)**2,0)/m.data.length) > 5) m.until=Date.now()+400;
+      on = Date.now()<m.until && conn?.open && (id==='myCam' ? micOn && !!micTrack() : !friendMuted);
+    }
+    $(id).classList.toggle('talking', !!on);
+    if (id==='friendCam') $('friendDot').classList.toggle('talking', !!on);
+  }
+}, 150);
+function playVoice(){
+  const v=$('voice'); v.muted=!speakerOn; if (!v.srcObject) return;
+  v.play().then(()=>$('hear').hidden=true, e=>{ if (e.name==='NotAllowedError') $('hear').hidden=false; });
+}
+/* Echo guard, on top of the browser's own echo cancellation:
+   while the friend is talking, turn down what we send, unless we are clearly talking too. */
+let guardOn = true, chain, farUntil = 0, nearUntil = 0, swapping = false;
+try { guardOn = localStorage.getItem('booth-guard') !== 'off'; } catch {}
+function rms(m){
+  if (!m) return 0;
+  m.node.getByteTimeDomainData(m.data);
+  return Math.sqrt(m.data.reduce((a,v)=>a+(v-128)**2,0)/m.data.length);
+}
+function echoGain(near, far, now){
+  if (far > 4) farUntil = now + 300;                       // hold on a little for the room's tail
+  if (near > 10 && near > far*1.4) nearUntil = now + 450;  // our own voice, louder than any echo
+  if (!guardOn || !speakerOn || now >= farUntil) return 1;
+  return now < nearUntil ? .8 : .12;
+}
+function buildChain(track){
+  chain?.nodes.forEach(n=>n.disconnect()); chain?.out.stop();
+  const source = audio.createMediaStreamSource(new MediaStream([track])), low = audio.createBiquadFilter(),
+        gain = audio.createGain(), dest = audio.createMediaStreamDestination();
+  low.type = 'highpass'; low.frequency.value = 100; // removes rumble and handling noise
+  source.connect(low).connect(gain).connect(dest);
+  chain = {raw:track, gain, out:dest.stream.getAudioTracks()[0], nodes:[source,low,gain]};
+}
+setInterval(() => {
+  const raw = micTrack(), pc = call?.peerConnection;
+  if (!raw || !pc || !conn?.open) return;
+  const ready = audio?.state === 'running';
+  if (ready && chain?.raw !== raw) buildChain(raw);
+  if (ready) chain.gain.gain.setTargetAtTime(echoGain(rms(meters.myCam), friendMuted ? 0 : rms(meters.friendCam), Date.now()), audio.currentTime, .03);
+  // send the guarded track only while audio processing is running, otherwise the plain mic
+  const sender = pc.getSenders().find(x => x.track?.kind === 'audio'), want = ready ? chain.out : raw;
+  if (sender && sender.track !== want && !swapping) { swapping = true; sender.replaceTrack(want).catch(()=>{}).finally(()=>swapping=false); }
+}, 40);
+function endVoice(){ $('voice').srcObject=null; $('hear').hidden=true; meters.friendCam?.source.disconnect(); delete meters.friendCam; friendMuted=false; }
+// only some browsers let a page choose where sound plays
+async function listOutputs(){
+  if (!$('voice').setSinkId || !navigator.mediaDevices.enumerateDevices) return;
+  const found = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput' && d.label);
+  const sel=$('output'), old=sel.value; sel.textContent='';
+  for (const d of found) { const o=document.createElement('option'); o.value=d.deviceId; o.textContent=d.label; sel.append(o); }
+  if (found.some(d=>d.deviceId===old)) sel.value=old;
+  sel.hidden = found.length<2;
+}
+function voiceBar(){
+  $('callbar').hidden = !(mode==='live' && conn?.open);
+  const has=!!micTrack();
+  $('micText').textContent = !has ? 'Allow mic' : micOn ? 'Mic on' : 'Muted';
+  $('mic').classList.toggle('off', !has || !micOn); $('mic').setAttribute('aria-pressed', String(has && !micOn));
+  $('speakerText').textContent = speakerOn ? 'Speaker' : 'Sound off';
+  $('guard').setAttribute('aria-pressed', String(guardOn));
+  $('guardText').textContent = guardOn ? 'Echo guard on' : 'Echo guard off';
+  $('speaker').classList.toggle('off', !speakerOn); $('speaker').setAttribute('aria-pressed', String(!speakerOn));
+}
+
+// the live boxes, the saved shot and the print slot all share this shape
+const shotSize = () => S.shape==='tall' ? [600,800] : [800,600];
 function toShot(src, w, h, mirror){
-  const c = document.createElement('canvas'); c.width = 800; c.height = 600;
-  const x = c.getContext('2d'), s = Math.max(800/w, 600/h);
-  if (mirror) { x.translate(800,0); x.scale(-1,1); }
-  x.drawImage(src, (800-w*s)/2, (600-h*s)/2, w*s, h*s);
+  const [W,H] = shotSize(), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), s = Math.max(W/w, H/h);
+  if (mirror) { x.translate(W,0); x.scale(-1,1); }
+  x.drawImage(src, (W-w*s)/2, (H-h*s)/2, w*s, h*s);
   return c.toDataURL('image/jpeg', .88);
 }
 let seconds = 3, audio, view = 'decorate', lastTurn = '', ejected = '', friendTimer, lock;
@@ -312,7 +441,7 @@ function beep(freq, len, delay=0){
   o.frequency.value=freq; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+len);
   o.connect(g).connect(audio.destination); o.start(t); o.stop(t+len);
 }
-const shutterSound = () => { beep(1500,.05); beep(500,.09,.06); };
+const shutterSound = () => { duck(350); beep(1500,.05); beep(500,.09,.06); };
 function flash(){ $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go'); }
 function friendCountdown(n){
   clearInterval(friendTimer);
@@ -324,7 +453,7 @@ async function snap(){
   const v = $('me'); if (!v.videoWidth || busy) return;
   const target = nextSlot(), id = S.id; busy = true; render();
   send({type:'posing', id, seconds});
-  for (let n=seconds;n>0;n--) { $('count').textContent = n; beep(660,.06); await wait(1000); }
+  for (let n=seconds;n>0;n--) { $('count').textContent = n; duck(180); beep(660,.06); await wait(1000); }
   $('count').textContent = '';
   busy = false;
   if (S.id !== id) return render();
@@ -505,7 +634,7 @@ function draw(){
   const pad = 48, rowGap = 0, colGap = 0;
   // strip and polaroid put friends side by side; grid gives each shot more room
   const cw = S.layout==='grid' ? 600 : S.layout==='polaroid' ? 520 : 440;
-  const ch = S.layout==='polaroid' ? 680 : cw*.75;
+  const ch = S.shape==='tall' ? Math.round(cw*4/3) : cw*.75;
   const gx = S.layout==='polaroid' ? 0 : colGap;
   c.width = pad*2 + cw*2 + gx;
   c.height = pad + rows*ch + (rows-1)*rowGap + 220;
@@ -532,7 +661,7 @@ function draw(){
   x.fillStyle=f.ink; x.textAlign='center';
   const b=c.height-220, mid=c.width/2, max=c.width-180;
   x.font="600 70px Caveat, cursive"; x.fillText(S.caption, mid, b+92, max);
-  x.font="34px 'Mochiy Pop One', sans-serif"; x.fillText(`${nameOf(0)} ♡ ${nameOf(1)}`, mid, b+148, max);
+  x.font="34px 'Mochiy Pop One', sans-serif"; x.fillText(`${nameOf(0)} ${S.joiner} ${nameOf(1)}`, mid, b+148, max);
   S.date ||= today();
   x.font="500 24px 'Zen Maru Gothic', sans-serif"; x.fillText(S.date, mid, b+190);
   guide(geo,c.width,c.height);
@@ -550,7 +679,7 @@ function thumbs(){
   for (const b of $('looks').children) {
     if (b.dataset.shot===own) continue;
     const x=b.firstChild.getContext('2d',{willReadFrequently:true});
-    x.drawImage(im,0,0,144,108); applyLook(x,0,0,144,108,b.dataset.v); b.dataset.shot=own;
+    const k=Math.max(144/im.width,108/im.height); x.drawImage(im,(144-im.width*k)/2,(108-im.height*k)/2,im.width*k,im.height*k); applyLook(x,0,0,144,108,b.dataset.v); b.dataset.shot=own;
   }
 }
 function render(){
@@ -577,30 +706,33 @@ function render(){
 
   // cameras sit in the same left/right order as the print; whoever is posing gets more room
   $('myCam').style.order = role; $('friendCam').style.order = 1-role;
-  $('friendCam').hidden = mode!=='live';
+  const partner = myTurn && next ? S.shots[`${next.split('-')[0]}-${1-role}`] : null;
+  const two = mode==='live' || !!partner;
+  $('friendCam').hidden = !two;
   $('myCam').classList.toggle('active', mode==='live' && myTurn && linked);
   $('friendCam').classList.toggle('active', mode==='live' && !!next && !myTurn && linked);
-  for (const id of ['myCam','friendCam']) $(id).style.aspectRatio = S.layout==='polaroid' ? '520/680' : '4/3';
-  $('cams').style.width = S.layout!=='polaroid' ? '100%' : mode==='live' ? 'min(100%,250px)' : 'min(100%,160px)';
-  $('cams').style.alignSelf = 'center';
-  $('cams').style.justifyContent = 'center';
-  $('friendTag').textContent = other; $('friendWait').textContent = `${other}'s camera appears here`;
+  for (const id of ['myCam','friendCam']) $(id).style.aspectRatio = shotSize().join('/');
+  $('cams').className = `${two?'two':'one'} ${S.shape}`;
+  $('partnerShot').hidden = !partner;
+  if (partner && $('partnerShot').src !== partner) $('partnerShot').src = partner;
+  $('friendTag').textContent = (partner ? `${other}'s shot` : other) + (linked && friendMuted ? ' · muted' : ''); $('friendWait').textContent = `${other}'s camera appears here`;
 
   $('review').hidden = !pending;
   $('snap').hidden = !!pending; $('decide').hidden = !pending;
-  $('snap').disabled = !myTurn || !stream || busy || !linked;
+  $('snap').disabled = !myTurn || !stream?.getVideoTracks().length || busy || !linked;
   $('upload').disabled = !myTurn || busy || !linked;
   $('uploadBtn').style.opacity = $('upload').disabled ? .45 : 1;
   $('timer').disabled = busy; $('timer').textContent = seconds+'s';
   const canUndo = linked && !busy && slots().some(k=>k.endsWith('-'+role)&&S.shots[k]);
   $('undo').hidden = !canUndo; $('redo2').disabled = !canUndo;
   $('saveFile').hidden = !(mode==='solo' && mineDone);
+  $('reconnect').hidden = !(mode==='live' && role===1 && !linked);
   $('why').textContent = busy ? 'Hold your pose…'
     : pending ? 'Happy with it? Keep it to add it to the print.'
     : !linked ? 'Buttons unlock when your friend is connected.'
     : mode==='solo' && mineDone ? 'Send the booth file to your friend to finish the print.'
     : !myTurn ? `Shutter unlocks after ${other}'s shot.`
-    : !stream ? 'Camera not ready. Allow access, or use Upload.' : 'Tap the round button when you are ready.';
+    : !stream?.getVideoTracks().length ? 'Camera not ready. Allow access, or use Upload.' : 'Tap the round button when you are ready.';
   const number = next ? +next[0]+1 : 0;
   $('turn').textContent = step==='invite' ? 'Waiting for your friend to join'
     : !linked ? 'Not connected'
@@ -611,15 +743,16 @@ function render(){
   if (next) { const seed=[...S.id].reduce((a,c)=>a+c.charCodeAt(0),0); $('pose').textContent = 'Pose idea: '+POSES[(seed+number-1)%POSES.length]; }
 
   const turnKey = step==='shoot' && linked && myTurn ? S.id+next : '';
-  if (turnKey && turnKey!==lastTurn && mode==='live') { navigator.vibrate?.(150); beep(880,.12); beep(1175,.18,.13); }
+  if (turnKey && turnKey!==lastTurn && mode==='live') { navigator.vibrate?.(150); duck(450); beep(880,.12); beep(1175,.18,.13); }
   lastTurn = turnKey;
 
   $('share').hidden = !(done && navigator.canShare);
   $('saveNote').textContent = mode==='live' ? `This saves your own version. ${other} can decorate and save theirs separately.` : 'The print saves to this device.';
   $('caption').value = document.activeElement === $('caption') ? $('caption').value : S.caption;
-  press('looks',S.look); press('frames',S.frame); press('patterns',S.pattern); press('stickers',S.sticker); press('levels',S.retouch);
+  press('looks',S.look); press('frames',S.frame); press('patterns',S.pattern); press('stickers',S.sticker); press('joiners',S.joiner); press('levels',S.retouch);
   if (!S.retouch) note('Softens spots on detected faces. It runs on your device.');
   if (!done) view='decorate';
+  voiceBar();
   draw();
   if (done) thumbs();
   if (done && ejected!==S.id) { ejected=S.id; const w=$('printWrap'); w.classList.remove('eject'); void w.offsetWidth; w.classList.add('eject'); scrollTo(0,0); }
@@ -674,7 +807,7 @@ async function host(){
 async function join(code, keepPrint){
   code = code.trim().toUpperCase(); if (!code) return say('Enter the booth code your friend sent.');
   mode='live'; role=1; room=code; S=keepPrint||fresh();
-  const p = await newPeer(); if (!p) return; peer = p;
+  const p = await newPeer(); if (!p) return; peer = p; p.on('call', receiveCall);
   enter(); say('Connecting…'); await startCamera();
   const go = () => wire(p.connect('faraway-booth-'+code, {reliable:true}));
   p.open ? go() : p.once('open', go);
@@ -682,16 +815,16 @@ async function join(code, keepPrint){
 function wire(c){
   conn = c;
   c.on('open', () => {
-    say('Connected. Have fun!'); $('reconnect').hidden = true; setTimeout(()=>{ if ($('status').textContent==='Connected. Have fun!') say(''); },3000);
+    say('Connected. Voice is on. Earphones sound best.'); setTimeout(()=>{ if ($('status').textContent.startsWith('Connected.')) say(''); },4000); $('reconnect').hidden = true; friendMuted=false; tellMic();
     if (role===0) c.send({type:'sync', S});
-    else { c.send({type:'hello', name:myName()}); if (stream) showCall(peer.call(c.peer, stream)); }
+    else { c.send({type:'hello', name:myName()}); callFriend(); }
     render();
   });
   c.on('data', receive);
   c.on('close', () => {
     if (conn !== c || c.full || c.left) return;
     say('Your friend disconnected. Your shots are still here.');
-    $('friendBox').hidden = true; $('ask').hidden = true; if (role===1) $('reconnect').hidden = false;
+    $('friendBox').hidden = true; endVoice(); $('ask').hidden = true; if (role===1) $('reconnect').hidden = false;
     render();
   });
 }
@@ -699,7 +832,7 @@ async function savePrint(){
   await printReady();
   download(await printBlob(), 'faraway photobooth.png');
 }
-const DECOR = ['frame','look','retouch','pattern','sticker','caption'];
+const DECOR = ['frame','look','retouch','pattern','sticker','joiner','caption'];
 let wantsAgain = false;
 function askAgain(){ send({type:'again'}); say(`Asked ${nameOf(1-role)} to start a new round. Waiting for a yes.`); }
 function receive(m){
@@ -711,7 +844,8 @@ function receive(m){
   }
   if (m.type==='againOK' && role===0) { newPrint(); say('New round started!'); return; }
   if (m.type==='againNo') { say(`${nameOf(1-role)} is not ready yet. Try again in a moment.`); return; }
-  if (m.type==='bye') { conn.left=true; const who=nameOf(1-role); conn.close(); $('friendBox').hidden=true; $('ask').hidden=true; say(`${who} left the booth. You can still save your print.`); render(); return; }
+  if (m.type==='bye') { conn.left=true; const who=nameOf(1-role); conn.close(); endVoice(); $('friendBox').hidden=true; $('ask').hidden=true; say(`${who} left the booth. You can still save your print.`); render(); return; }
+  if (m.type==='mic') { friendMuted = !m.on; render(); return; }
   if (m.type==='hello' && role===0) { S.names[1]=String(m.name).slice(0,16); conn.send({type:'sync',S}); }
   else if (m.type==='sync' && role===1) {
     const n = clean(m.S); if (!n) return;
@@ -729,11 +863,17 @@ function receive(m){
   else if (m.type==='undo' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role))) delete S.shots[m.slot];
   render();
 }
-function receiveCall(c){ c.answer(stream); showCall(c); }
+async function receiveCall(c){ showCall(c); await startCamera(); c.answer(stream); } // wait for permission before answering
 function showCall(c){
   call?.close(); call=c;
-  c.on('stream', s => { $('friend').srcObject=s; $('friendBox').hidden=false; $('friend').play().catch(()=>{}); });
+  c.on('stream', s => {
+    if (call!==c) return;
+    const picture=s.getVideoTracks();
+    $('friend').srcObject = new MediaStream(picture); $('friendBox').hidden=!picture.length; $('friend').play().catch(()=>{});
+    $('voice').srcObject = new MediaStream(s.getAudioTracks()); watchLevel('friendCam', s); playVoice(); render();
+  });
 }
+function callFriend(){ if (peer && stream && conn?.open) showCall(peer.call(conn.peer, stream)); }
 
 /* ---------- booth files ---------- */
 function download(blob, name){
@@ -763,6 +903,7 @@ function options(id, entries, key, make){
 options('looks', Object.entries(LOOK_NAMES), 'look', (b,v,label)=>{ const c=document.createElement('canvas'); c.width=144; c.height=108; b.append(c,label); });
 options('levels', [[0,'Off'],[30,'Low'],[60,'Medium'],[90,'High']], 'retouch');
 options('frames', Object.keys(FRAMES).map(k=>[k,k[0].toUpperCase()+k.slice(1)]), 'frame', (b,v,label)=>{ const c=document.createElement('span'); c.style.background=FRAMES[v].bg; b.append(c,label); });
+options('joiners', JOINERS.map(e=>[e,e]), 'joiner');
 options('patterns', Object.entries(PATTERNS), 'pattern');
 options('stickers', Object.entries(STICKERS), 'sticker');
 for (const [v,label,n] of [['strip','Strip · 3 each',3],['grid','Grid · 2 each',2],['polaroid','Polaroid · 1 each',1]]) {
@@ -793,16 +934,16 @@ function showInvite(){
   if (!$('qr').hidden) { const q=qrcode(0,'M'); q.addData(link); q.make(); $('qr').src=q.createDataURL(5,10); }
 }
 const FLOWS = {
-  create:{title:'Create a booth', help:'Pick your name and print style. You will get an invite code next.', show:['layoutField','create']},
+  create:{title:'Create a booth', help:'Pick your name and print style. You will get an invite code next.', show:['layoutField','shapeField','create']},
   join:{title:'Join a friend', help:'Enter your name and the code your friend sent.', show:['codeField','join']},
-  later:{title:'Different times?', help:'Take your shots, save a booth file and send it. Your friend opens it here and finishes the print.', show:['layoutField','solo','openBtn']}
+  later:{title:'Different times?', help:'Take your shots, save a booth file and send it. Your friend opens it here and finishes the print.', show:['layoutField','shapeField','solo','openBtn']}
 };
 let flow;
 function step(name){
   flow = name; $('stepStart').hidden = !!name; $('stepForm').hidden = !name; $('formError').textContent='';
   if (!name) return;
   $('formTitle').textContent = FLOWS[name].title; $('formHelp').textContent = FLOWS[name].help;
-  for (const id of ['layoutField','codeField','create','join','solo','openBtn']) $(id).hidden = !FLOWS[name].show.includes(id);
+  for (const id of ['layoutField','shapeField','codeField','create','join','solo','openBtn']) $(id).hidden = !FLOWS[name].show.includes(id);
 }
 function valid(needCode){
   const bad = !$('name').value.trim() ? ['name','Enter your name first.']
@@ -836,7 +977,29 @@ $('toSave').onclick = () => { view='save'; render(); scrollTo(0,0); };
 $('toDecorate').onclick = () => { view='decorate'; render(); };
 document.addEventListener('pointerdown', unlockAudio, {once:true});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S) navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{}); });
-$('retryCam').onclick = () => startCamera().then(()=>{ if (role===1 && stream && conn?.open) showCall(peer.call(conn.peer, stream)); });
+function dropStream(){ stream?.getTracks().forEach(t=>t.stop()); stream=null; }
+$('retryCam').onclick = () => { dropStream(); startCamera().then(()=>{ callFriend(); tellMic(); }); };
+$('mic').onclick = async () => {
+  unlockAudio();
+  if (micTrack()) micOn=!micOn;
+  else {
+    try {
+      const extra = await navigator.mediaDevices.getUserMedia({audio:AUDIO});
+      if (!stream) stream=new MediaStream();
+      stream.addTrack(extra.getAudioTracks()[0]); micOn=true; watchLevel('myCam', stream); listOutputs(); callFriend();
+    } catch { say('The microphone is blocked. Allow it in your browser site settings, then tap again.'); }
+  }
+  applyMic(); tellMic(); render();
+};
+$('guard').onclick = () => {
+  guardOn=!guardOn; try { localStorage.setItem('booth-guard', guardOn?'on':'off'); } catch {}
+  say(guardOn ? 'Echo guard on. Best when you use the phone speaker.' : 'Echo guard off. Best when you both use earphones.'); render();
+};
+$('speaker').onclick = () => { speakerOn=!speakerOn; playVoice(); render(); };
+$('hear').onclick = () => { speakerOn=true; unlockAudio(); playVoice(); render(); };
+$('output').onchange = e => $('voice').setSinkId(e.target.value).catch(()=>say('This browser could not switch the sound output.'));
+navigator.mediaDevices?.addEventListener?.('devicechange', listOutputs);
+document.addEventListener('pointerdown', () => { unlockAudio(); if ($('voice').paused) playVoice(); if (stream && !meters.myCam) watchLevel('myCam', stream); });
 $('upload').onchange = async e => {
   const file=e.target.files[0], slot=nextSlot(); e.target.value=''; if (!file || !slot) return;
   try { const im=await createImageBitmap(file); review(slot, toShot(im, im.width, im.height, false)); }
@@ -851,6 +1014,7 @@ for (const el of [$('compare'),$('strip')]) {
 $('compare').onkeydown = e => { if (e.key===' '||e.key==='Enter') { e.preventDefault(); peek(true); } };
 $('compare').onkeyup = () => peek(false);
 $('resetLook').onclick = () => { compare=false; setting('look','natural'); setting('retouch',0); };
+$('customJoiner').oninput = e => { const j=oneEmoji(e.target.value); e.target.value=j; if (j) setting('joiner',j); };
 $('caption').oninput = e => setting('caption', e.target.value);
 $('saveFile').onclick = () => download(new Blob([JSON.stringify(S)],{type:'application/json'}), `booth from ${myName().replace(/[^\p{L}\p{N} ]/gu,'')}.booth`);
 const saveMine = () => savePrint().then(()=>say('Saved. Check your downloads.'), ()=>say('Saving failed. Try again.'));
@@ -868,7 +1032,7 @@ $('share').onclick = async () => {
 };
 function newPrint(){
   const keepStyle=Object.fromEntries([...DECOR,'names'].map(k=>[k,S[k]]));
-  S={...fresh(), ...keepStyle, layout:S.layout}; role = mode==='solo'?0:role; S.names[role]=myName(); pending=null; view='decorate';
+  S={...fresh(), ...keepStyle, layout:S.layout, shape:S.shape}; role = mode==='solo'?0:role; S.names[role]=myName(); pending=null; view='decorate';
   $('ask').hidden=true; send({type:'sync',S}); save(); render(); scrollTo(0,0);
 }
 $('fresh').onclick = () => {
@@ -891,6 +1055,10 @@ $('reconnect').onclick = () => {
   if (role===1) join(room, S);
   else if (peer && !peer.destroyed) { peer.reconnect(); say('Booth reopened. Ask your friend to join again.'); }
 };
+document.addEventListener('visibilitychange', () => {
+  // phones drop the link when the browser is in the background
+  if (!document.hidden && S && mode==='live' && role===1 && conn && !conn.open && !conn.left) join(room, S);
+});
 $('copy').onclick = () => {
   const link = inviteLink();
   navigator.clipboard.writeText(link).then(()=>say('Invite copied.'), ()=>say(link));
