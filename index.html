@@ -114,6 +114,7 @@ input[type=range]{padding:0;border:0;accent-color:var(--pink)}
 button[aria-pressed=true]{background:var(--line)}
 #status{font-weight:700;font-size:14px;margin:6px 0;color:var(--ink)}
 #status:empty{display:none}
+#status{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:10px 16px;background:var(--ink);color:#fff;border-radius:14px;text-align:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -167,7 +168,7 @@ button[aria-pressed=true]{background:var(--line)}
     <div id="turn" aria-live="polite"></div>
     <section id="ask" class="panel" hidden>
       <p id="askText" style="color:var(--ink)"></p>
-      <div class="row"><button class="main" id="accept">Save to my device</button><button id="decline">Not now</button></div>
+      <div class="row"><button class="main" id="accept">Start new round</button><button id="decline">Not now</button></div>
     </section>
     <section id="invite" class="panel" hidden>
       <h2>Invite your friend</h2>
@@ -221,7 +222,8 @@ button[aria-pressed=true]{background:var(--line)}
       <button class="main wide" id="download">Save print</button>
       <div class="row center"><button id="share" hidden>Share</button><button id="toDecorate">Keep decorating</button></div>
       <p class="note" id="saveNote" style="margin-top:10px"></p>
-      <div class="row center" style="margin-top:36px"><button class="link" id="fresh">Start a new print</button></div>
+      <h2 style="margin-top:28px">Another round?</h2>
+      <div class="row"><button class="wide" id="fresh">Start again with same friend</button><button class="wide" id="newFriend">New session with a new friend</button></div>
     </section>
   </div>
   <div id="printArea"><div id="printWrap"><canvas id="strip" aria-label="Your shared print"></canvas><div id="slots"></div></div></div>
@@ -253,7 +255,9 @@ const images = {};
 
 const store = (k,v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k,v); } catch { return null; } };
 $('name').value = store('booth-name') || '';
-const say = t => $('status').textContent = t;
+let toast;
+const say = t => { clearTimeout(toast); $('status').textContent = t; if (t) toast = setTimeout(()=>$('status').textContent='', 8000); };
+$('status').onclick = () => say('');
 const myName = () => $('name').value.trim() || (role ? 'Friend 2' : 'Friend 1');
 const nameOf = r => S.names[r] || (r ? 'Friend 2' : 'Friend 1');
 
@@ -611,11 +615,11 @@ function render(){
   lastTurn = turnKey;
 
   $('share').hidden = !(done && navigator.canShare);
-  $('saveNote').textContent = mode==='live' && conn?.open ? `${other} will be asked whether to save the same print.` : 'The print saves to this device.';
+  $('saveNote').textContent = mode==='live' ? `This saves your own version. ${other} can decorate and save theirs separately.` : 'The print saves to this device.';
   $('caption').value = document.activeElement === $('caption') ? $('caption').value : S.caption;
   press('looks',S.look); press('frames',S.frame); press('patterns',S.pattern); press('stickers',S.sticker); press('levels',S.retouch);
   if (!S.retouch) note('Softens spots on detected faces. It runs on your device.');
-  if (!done) { view='decorate'; $('ask').hidden = true; }
+  if (!done) view='decorate';
   draw();
   if (done) thumbs();
   if (done && ejected!==S.id) { ejected=S.id; const w=$('printWrap'); w.classList.remove('eject'); void w.offsetWidth; w.classList.add('eject'); scrollTo(0,0); }
@@ -628,7 +632,7 @@ function enter(){
   render(); startCamera(); save();
 }
 function save(){ if (mode==='solo') store('booth-draft', JSON.stringify({role,S})); }
-function setting(key,val){ S[key]=val; send({type:'set', id:S.id, key, val}); save(); render(); }
+function setting(key,val){ S[key]=val; save(); render(); } // decoration is personal to each device
 
 /* ---------- live connection ---------- */
 function send(m){ if (mode==='live' && conn?.open) conn.send(m); }
@@ -658,7 +662,9 @@ async function host(){
   peer = await newPeer('faraway-booth-'+room); if (!peer) return;
   $('roomCode').textContent = room; showInvite();
   peer.on('connection', c => {
-    if (conn?.open) return c.on('open', () => { c.send({type:'full'}); setTimeout(()=>c.close(),500); });
+    // a friend rejoining replaces a connection that has silently died
+    const state = conn?.peerConnection?.connectionState;
+    if (conn?.open && !['disconnected','failed','closed'].includes(state)) return c.on('open', () => { c.send({type:'full'}); setTimeout(()=>c.close(),500); });
     wire(c);
   });
   peer.on('call', receiveCall);
@@ -683,7 +689,7 @@ function wire(c){
   });
   c.on('data', receive);
   c.on('close', () => {
-    if (conn !== c || c.full) return;
+    if (conn !== c || c.full || c.left) return;
     say('Your friend disconnected. Your shots are still here.');
     $('friendBox').hidden = true; $('ask').hidden = true; if (role===1) $('reconnect').hidden = false;
     render();
@@ -693,37 +699,34 @@ async function savePrint(){
   await printReady();
   download(await printBlob(), 'faraway photobooth.png');
 }
-// both sides take the sender's decoration, caption, names and date, so the two files match
-const SHARED = ['frame','look','retouch','pattern','sticker','caption','names','date'];
-let offer;
-function applyPrint(p){
-  const picked = Object.fromEntries(SHARED.map(k=>[k,p?.[k]]));
-  const n = clean({...S, ...picked});
-  if (n) { S=n; $('caption').blur(); render(); }
-}
+const DECOR = ['frame','look','retouch','pattern','sticker','caption'];
+let wantsAgain = false;
+function askAgain(){ send({type:'again'}); say(`Asked ${nameOf(1-role)} to start a new round. Waiting for a yes.`); }
 function receive(m){
   if (!m || typeof m !== 'object') return;
   if (m.type==='full') { conn.full=true; say('That booth already has two people in it.'); return; }
+  if (m.type==='again') {
+    $('askText').textContent = `${nameOf(1-role)} wants another round. Save your print first if you want to keep it.`;
+    $('ask').hidden = false; navigator.vibrate?.(150); $('ask').scrollIntoView({block:'center'}); return;
+  }
+  if (m.type==='againOK' && role===0) { newPrint(); say('New round started!'); return; }
+  if (m.type==='againNo') { say(`${nameOf(1-role)} is not ready yet. Try again in a moment.`); return; }
+  if (m.type==='bye') { conn.left=true; const who=nameOf(1-role); conn.close(); $('friendBox').hidden=true; $('ask').hidden=true; say(`${who} left the booth. You can still save your print.`); render(); return; }
   if (m.type==='hello' && role===0) { S.names[1]=String(m.name).slice(0,16); conn.send({type:'sync',S}); }
   else if (m.type==='sync' && role===1) {
     const n = clean(m.S); if (!n) return;
     // after a dropped connection, hand back any of my shots the host missed
     if (n.id===S.id) for (const k of Object.keys(S.shots)) if (k.endsWith('-1') && !n.shots[k]) { n.shots[k]=S.shots[k]; send({type:'shot',id:n.id,slot:k,data:S.shots[k],name:myName()}); }
-    n.names[1]=myName(); S=n;
+    n.names[1]=myName();
+    for (const k of DECOR) n[k]=S[k];
+    if (n.id!==S.id) { pending=null; $('ask').hidden=true; }
+    S=n;
+    if (wantsAgain) { wantsAgain=false; setTimeout(askAgain,300); }
   }
   else if (m.id !== S.id) return;
-  else if (m.type==='save') {
-    if (!complete()) return;
-    offer = m.print; $('askText').textContent = `${nameOf(1-role)} saved the print. Save the same one on your device?`;
-    $('ask').hidden = false; navigator.vibrate?.(150); $('ask').scrollIntoView({block:'nearest'}); return;
-  }
   else if (m.type==='posing') { friendCountdown(Math.min(10,Math.max(0,+m.seconds||0))); return; }
   else if (m.type==='shot' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role)) && okShot(m.data)) { S.shots[m.slot]=m.data; S.names[1-role]=String(m.name).slice(0,16); clearInterval(friendTimer); if (!busy) { $('count').textContent=''; flash(); } }
   else if (m.type==='undo' && slots().includes(m.slot) && m.slot.endsWith('-'+(1-role))) delete S.shots[m.slot];
-  else if (m.type==='set') {
-    const n = ['frame','look','retouch','pattern','sticker','caption'].includes(m.key) && clean({...S,[m.key]:m.val});
-    if (n) S[m.key]=n[m.key];
-  }
   render();
 }
 function receiveCall(c){ c.answer(stream); showCall(c); }
@@ -818,7 +821,7 @@ $('solo').onclick = () => { if (valid()) { mode='solo'; role=0; S=fresh(); enter
 $('openBtn').onclick = () => { if (valid()) $('file').click(); };
 for (const id of ['name','code']) $(id).onkeydown = e => { if (e.key==='Enter') $(flow==='later'?'solo':flow).click(); };
 $('leave').onclick = () => {
-  const go = () => location.href = location.pathname;
+  const go = () => leaveTo('');
   if (Object.keys(S.shots).length) ask(mode==='live' ? 'Leave this booth? Unsaved photos will be lost.' : 'Go back to start? Your booth file draft stays on this device.', 'Leave', go); else go();
 };
 $('file').onchange = e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value=''; };
@@ -850,26 +853,40 @@ $('compare').onkeyup = () => peek(false);
 $('resetLook').onclick = () => { compare=false; setting('look','natural'); setting('retouch',0); };
 $('caption').oninput = e => setting('caption', e.target.value);
 $('saveFile').onclick = () => download(new Blob([JSON.stringify(S)],{type:'application/json'}), `booth from ${myName().replace(/[^\p{L}\p{N} ]/gu,'')}.booth`);
-$('download').onclick = () => {
-  send({type:'save', id:S.id, print:Object.fromEntries(SHARED.map(k=>[k,S[k]]))});
-  savePrint().then(()=>say('Saved. Check your downloads.'), ()=>say('Saving failed. Try again.'));
+const saveMine = () => savePrint().then(()=>say('Saved. Check your downloads.'), ()=>say('Saving failed. Try again.'));
+$('download').onclick = saveMine;
+$('accept').onclick = () => {
+  $('ask').hidden=true;
+  if (!conn?.open) return say('Your friend is no longer connected.');
+  if (role===0) newPrint(); else send({type:'againOK'});
 };
-$('accept').onclick = () => { $('ask').hidden=true; applyPrint(offer); view='save'; render(); savePrint().then(()=>say('Saved. Check your downloads.'), ()=>say('Saving failed. Try again.')); };
-$('decline').onclick = () => { $('ask').hidden=true; };
+$('decline').onclick = () => { $('ask').hidden=true; send({type:'againNo'}); };
 $('share').onclick = async () => {
   await printReady();
   const file = new File([await printBlob()], 'faraway photobooth.png', {type:'image/png'});
   navigator.share({files:[file]}).catch(()=>{});
 };
 function newPrint(){
-  const keepStyle=Object.fromEntries(['frame','look','retouch','pattern','sticker','names'].map(k=>[k,S[k]]));
-  S={...fresh(), ...keepStyle, layout:S.layout}; role = mode==='solo'?0:role; S.names[role]=myName(); pending=null;
-  send({type:'sync',S}); save(); say(''); render();
+  const keepStyle=Object.fromEntries([...DECOR,'names'].map(k=>[k,S[k]]));
+  S={...fresh(), ...keepStyle, layout:S.layout}; role = mode==='solo'?0:role; S.names[role]=myName(); pending=null; view='decorate';
+  $('ask').hidden=true; send({type:'sync',S}); save(); render(); scrollTo(0,0);
 }
 $('fresh').onclick = () => {
-  if (mode==='live' && role===1) return say('Ask your friend who opened the booth to start the new print.');
-  ask('Start a new print? This clears all the photos for both of you. Save first if you want to keep them.', 'Start new', newPrint);
+  const linked = mode==='live' && conn?.open;
+  ask(linked ? 'Start again with the same friend? The photos clear once you both agree. Save first if you want to keep this print.'
+    : 'Start again? This clears the photos on your screen. Save first if you want to keep this print.', 'Start again', () => {
+    if (linked) askAgain();
+    else if (mode==='solo') newPrint();
+    else if (role===0) { newPrint(); showInvite(); say('Same booth code. Send your friend the invite again.'); }
+    else { wantsAgain=true; join(room, S); }
+  });
 };
+function leaveTo(next){
+  send({type:'bye'});
+  try { sessionStorage.setItem('booth-next', next); } catch {}
+  setTimeout(() => { peer?.destroy(); location.replace(location.pathname); }, 250);
+}
+$('newFriend').onclick = () => ask('Start a new session with a new friend? This leaves the current booth. Save first if you want to keep this print.', 'New session', () => leaveTo('create'));
 $('reconnect').onclick = () => {
   if (role===1) join(room, S);
   else if (peer && !peer.destroyed) { peer.reconnect(); say('Booth reopened. Ask your friend to join again.'); }
@@ -881,6 +898,7 @@ $('copy').onclick = () => {
 document.fonts?.ready.then(()=>draw());
 document.fonts?.addEventListener('loadingdone', ()=>draw());
 
+try { if (sessionStorage.getItem('booth-next')==='create') step('create'); sessionStorage.removeItem('booth-next'); } catch {}
 const invited = new URLSearchParams(location.search).get('room');
 if (invited) { $('code').value = invited.slice(0,8).toUpperCase(); step('join'); say('You are invited. Add your name, then tap Join booth.'); }
 else {
