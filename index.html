@@ -353,7 +353,7 @@ function star(x,cx,cy,r){
 function draw(){
   if (!S) return;
   const rows = LAYOUTS[S.layout], f = FRAMES[S.frame], c = $('strip'), x = c.getContext('2d', {willReadFrequently:true});
-  const pad = 48, rowGap = 0, colGap = 16;
+  const pad = 48, rowGap = 0, colGap = 0;
   // strip and polaroid put friends side by side; grid gives each shot more room
   const cw = S.layout==='grid' ? 600 : S.layout==='polaroid' ? 520 : 440;
   const ch = S.layout==='polaroid' ? 680 : cw*.75;
